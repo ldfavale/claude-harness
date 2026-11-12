@@ -18,12 +18,12 @@ Follow the rules in this project's CLAUDE.md. If a MEMORY.md exists at the repo 
 Locate the spec of the feature being changed, in this order: a path given in the request; a spec created or mentioned earlier in this conversation; otherwise the `specs/` folder (or wherever CLAUDE.md says docs live), matching by topic, `git log` and the files involved. If several candidates fit or none does, ask me which one; never guess.
 
 Read the whole spec yourself: its status, decisions table, design, criteria and non-goals. For the code, launch the built-in `Explore` agent (thoroughness "medium") with the spec path, the change request and this brief:
-> Compare the spec with the current code it touches. Return only: 1. **Facts**: what exists now and is reusable for this change, with file:line. 2. **Drift**: where the code differs from the spec (or is not implemented yet). 3. **Constraints** from CLAUDE.md/MEMORY.md. 4. **Open decisions** only the user can answer about this change. Never list something answerable from code or docs.
+> Compare the spec with the current code it touches. Return only: 1. **Facts**: what exists now and is reusable for this change, with file:line. 2. **Drift**: where the code differs from the spec (or is not implemented yet). 3. **Constraints** from CLAUDE.md/MEMORY.md. Do NOT write questions for me or ask me anything; deciding what to ask is the grilling step.
 
 Treat the spec as the record of what was decided and the code as what exists; note any mismatch.
 
 ## 3. Interview (only the delta)
-Use the `grilling` skill. Start from Explore's "Open decisions"; never ask what is in its Facts, Drift or Constraints (state it as an assumption). Ask only about what the change affects; do not reopen decisions in the spec that the change does not touch. Cover, where applicable:
+YOU interview me with the `grilling` skill (invoke it with the Skill tool); Explore only reports facts. Derive the questions yourself from the change request plus Explore's Facts, Drift and Constraints, never relaying Explore output as questions, and never ask what is in them (state it as an assumption). Ask only about what the change affects; do not reopen decisions in the spec that the change does not touch. Cover, where applicable:
 - What exactly changes or is added, and why now (missed before vs. better idea).
 - Which existing decisions in the spec it contradicts or refines, and whether I want to override them.
 - Impact on data and on what already exists (backfill, compatibility, anything already implemented, committed or released).

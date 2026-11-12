@@ -14,15 +14,14 @@ Follow the rules in this project's CLAUDE.md. If a MEMORY.md exists at the repo 
 
 ## 2. Explore (delegated)
 Launch the built-in `Explore` agent (thoroughness "medium") with the feature request and this brief, so file reads stay out of the main context:
-> Read CLAUDE.md, MEMORY.md, related specs in `specs/` and the code relevant to: <feature>. Return only:
+> Read CLAUDE.md, MEMORY.md, related specs in `specs/` and the code relevant to: <feature>. Return only (it must NOT write questions for me or ask me anything; deciding what to ask is the grilling step):
 > 1. **Facts**: what already exists and can be reused (helpers, data access, validation schemas, components, DB tables, policies/permissions, tests), with file:line.
 > 2. **Constraints** the code or docs impose (rules, conventions, past decisions, known issues).
-> 3. **Open decisions**: questions only the user can answer (product, scope, UX, trade-offs). Never list something answerable from the code or docs.
 
 Read only the few files you need to confirm a fact that changes the design.
 
 ## 3. Interview
-Use the `grilling` skill to interview me before planning. Start from Explore's "Open decisions"; never ask something that is in its "Facts" or "Constraints" (state it as an assumption instead, so I can correct it). Cover, where applicable:
+Explore only reports facts; YOU interview me, using the `grilling` skill (invoke it with the Skill tool), before planning. Derive the design tree and the questions yourself from the request plus Explore's Facts and Constraints, in grilling's round format with a recommended answer each. Never relay Explore's output as questions, and never ask something that is in its Facts or Constraints (state it as an assumption instead, so I can correct it). Cover, where applicable:
 - Goal and users/roles: what problem it solves and for whom.
 - Scope: what is in, what is explicitly out (MVP vs later).
 - Data: new tables/fields, who can read/write them, impact on existing data.
