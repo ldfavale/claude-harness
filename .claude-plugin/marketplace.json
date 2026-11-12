@@ -9,7 +9,7 @@
       "name": "dev-harness",
       "description": "Spec-driven workflow: explore → interview → spec → independent TDD (frozen tests) → verify → review",
       "source": "./plugins/dev-harness",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "development",
       "tags": ["tdd", "code-review", "verification", "workflow"]
     }

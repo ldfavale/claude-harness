@@ -6,6 +6,7 @@ Before acting, classify the request and say in one line which route you take and
 - **New feature**: adds a capability or involves decisions worth recording → `/feature`.
 - **Change to a feature that has a spec** and alters a decision or behavior described there → `/modify-feature`.
 - **Trivial change**: copy, styling, a contained bug, a one-line tweak; changes no spec decision → do it directly in light mode (bug: failing test that reproduces it first, using the `systematic-debugging` and `test-driven-development` skills → fix → `/verify`).
+- Models: planning (`/feature`, `/modify-feature`, `/harness`) is worth Opus: if the session is not on Opus, suggest `/model opus` once before starting. Implementation runs in the `implementer` agent on Sonnet automatically. Trivial changes: Sonnet is enough.
 - Even for trivial changes, warn before acting about security risks, best-practice or CLAUDE.md violations; if the "small" change touches a sensitive area (auth, permissions, data deletion, migrations, secrets), escalate to the proper route.
 
 ## Branches

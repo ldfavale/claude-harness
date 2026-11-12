@@ -61,5 +61,8 @@ Once I approve the plan, create the feature branch (`feat/<short-name>` from an 
 9. **Rollout**: ordering constraints, manual steps, feature flags or phases if any.
 10. **Open questions**: anything still undecided, and who decides.
 
-Then do not implement in this conversation. Tell me to run `/clear` and then `/implement <spec path>` (a fresh context saves tokens and the spec is the handoff). `/implement` sets the status to `Implemented` when done and updates the spec if a decision changed along the way.
+Then implement without waiting for another OK (my plan approval is the OK), but never in this conversation's context:
+1. `BASE=$(git rev-parse HEAD)`. Launch the `implementer` agent (runs on Sonnet, fresh context) with only: the spec path, the project root and `BASE`. Never pass the interview, the plan or implementation ideas: the spec is the handoff.
+2. If it returns `NEEDS_USER`: ask me that question (with its recommendation), then send my answer to the same agent (SendMessage to its id) so it continues. If I must unlock tests: `! node ~/.claude/harness/bin/tdd-guard.mjs unlock`.
+3. When it returns `DONE`: check `git status --short` shows the changes and its Verification block is PASS; then show me the report in my language and remind me to unlock the tests when satisfied, to tell you when to commit / open the PR, and that I can go back to a cheaper model (`/model sonnet`).
 
