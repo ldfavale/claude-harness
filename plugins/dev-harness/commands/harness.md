@@ -21,6 +21,7 @@ Invoke the `grilling` skill and follow it. Additional rules:
 - With existing harness files: each discrepancy found, and which MEMORY.md learnings should move to CLAUDE.md.
 - Also decide: language of the harness files, and whether MEMORY.md is committed or gitignored.
 - Quality workflow (the global `/implement` and `/verify` depend on it): which checks define "done" here, which failures are known baseline, which areas are sensitive (they trigger `/security-review`), the project's top risks for the reviewer, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later or never.
+- Authorization: if the project has users/roles (DB policies such as Supabase RLS or Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment: they are usually the highest-value tests.
 - If the user is unsure, offer 2-3 concrete options with trade-offs and your recommendation.
 - Do not write anything until the user confirms you have reached a shared understanding.
 
@@ -76,7 +77,11 @@ For each missing piece the user wants now, propose the minimal, free, stack-conv
 - Test runner (if none) with one example test.
 - E2E runner (e.g. Playwright for web) with an auth setup, a mobile and a desktop project if the UI is responsive, one smoke test, test credentials read from env vars the user adds; E2E must not destroy shared data.
 - CI on pull requests (e.g. GitHub Actions): typecheck, unit tests, lint of changed files, dependency audit. Tell the user to enable branch protection (PR + green CI) themselves.
+- Authorization tests (if chosen): integration tests that sign in as each test role through the same client the app uses and assert what is allowed and denied (own data only, no privilege escalation, no cross-user reads/writes, anonymous gets nothing). Separate suite and script (e.g. `test:authz`), excluded from the default test run; out of CI when they hit a shared DB; read-only or writes that must be rejected.
+- Separate suites with their own scripts (unit / E2E / integration against real services) so the default `test` command stays fast and offline.
+- Green baseline, so CI is useful from the first PR: known-broken tests → skipped with a TODO and the reason; lint debt → lint only changed files; existing dependency-audit findings → audit step report-only until fixed (ask before `audit fix`). Record each item as debt in MEMORY.md and the baseline in `## Verification`.
 - `.gitignore`: `.claude/tdd-lock.json` and the runners' report folders.
+- Verify the setup runs (each new script at least once) before reporting it done.
 
 ## 6. Wrap-up
 Show the diff (or full content for new files), wait for approval, then write.
