@@ -1,0 +1,9 @@
+{
+  "name": "dev-harness",
+  "description": "Spec-driven workflow with independent TDD, frozen tests, evidence-based verification and independent code review. Commands: /feature, /modify-feature, /implement, /verify, /harness.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Leonardo Favale"
+  },
+  "license": "MIT"
+}

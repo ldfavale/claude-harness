@@ -1,0 +1,17 @@
+{
+  "name": "claude-harness",
+  "description": "Personal Claude Code harness",
+  "owner": {
+    "name": "Leonardo Favale"
+  },
+  "plugins": [
+    {
+      "name": "dev-harness",
+      "description": "Spec-driven workflow: explore → interview → spec → independent TDD (frozen tests) → verify → review",
+      "source": "./plugins/dev-harness",
+      "version": "1.0.0",
+      "category": "development",
+      "tags": ["tdd", "code-review", "verification", "workflow"]
+    }
+  ]
+}
