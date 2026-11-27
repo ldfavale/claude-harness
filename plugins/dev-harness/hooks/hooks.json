@@ -1,5 +1,5 @@
 {
-  "description": "dev-harness: global rules + helper scripts at session start; TDD guard that freezes tests during /implement",
+  "description": "dev-harness: installs run-quiet.mjs and injects its one-line usage rule at session start",
   "hooks": {
     "SessionStart": [
       {
@@ -7,18 +7,6 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/tdd-guard.mjs\"",
             "timeout": 10
           }
         ]

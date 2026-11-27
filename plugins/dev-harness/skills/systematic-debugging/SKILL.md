@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: "Trigger: non-obvious bug, flaky or intermittent test, unexplained behavior, or after a fix attempt failed. Find the root cause before fixing. Skip for typos and obvious one-line fixes."
 ---
 
 # Systematic Debugging
@@ -174,7 +174,7 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Use the `superpowers:test-driven-development` skill for writing proper failing tests
+   - Write the failing test through the public interface (ODD test-first policy)
 
 2. **Implement Single Fix**
    - Address the root cause identified
@@ -186,7 +186,7 @@ You MUST complete each phase before proceeding to the next.
    - Test passes now?
    - No other tests broken?
    - Issue actually resolved?
-   - Use the `superpowers:verification-before-completion` skill before claiming success
+   - Run the focused test and the suite and report observed results before claiming success
 
 4. **If Fix Doesn't Work**
    - STOP
