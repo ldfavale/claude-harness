@@ -25,7 +25,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
-| `run-quiet.mjs` | Runs a command and prints a compact pass/fail summary. Installed to `~/.claude/harness/bin` by the SessionStart hook, which also injects its one-line usage rule. | ~40 tokens per session |
+| `run-quiet.mjs` | Runs a command and prints a compact pass/fail summary. Installed to `~/.claude/harness/bin` by the SessionStart hook, which also injects the session rules from `scripts/rules.md`: run-quiet usage, i18n from day one, and grow CI from failures. | ~250 tokens per session |
 
 ## Flow
 
