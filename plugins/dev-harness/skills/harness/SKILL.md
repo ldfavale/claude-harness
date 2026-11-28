@@ -11,8 +11,10 @@ Additional focus from the user: $ARGUMENTS
 
 This is an explicit, read-only-until-approved workflow: write nothing until step 4.
 
-## What gentle-ai already owns (never duplicate it in the project file)
+## What gentle-ai already owns (never duplicate or contradict it in the project file)
 Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first policy, delegation, review lifecycle, and commit slicing are global. The project `CLAUDE.md` holds only project facts and decisions those mechanisms consume.
+- gentle-ai is installed when the global instructions (`~/.claude/CLAUDE.md`) contain its orchestrator rules (ODD, `## Implementation Routing`). If it is installed, check every drafted line against those rules before showing the draft. A line that restates them is cut; a line that conflicts with them (e.g. "always commit after each change", "skip tests for UI", its own review or delegation flow) is never written: tell the user which rule it contradicts and ask how to proceed.
+- When the user asks how something works under gentle-ai (e.g. what "done" means), answer from its rules first, then from the project.
 
 ## Memory backend (decide once, at the start)
 - **Engram mode**: the `mem_save` and `mem_search` tools exist in this session. Project state and decisions go to Engram; do not create a `MEMORY.md`. If a `MEMORY.md` already exists, offer to import its still-valid items into Engram and delete it.
@@ -22,6 +24,7 @@ Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first poli
 ## 1. Inspect (before asking anything)
 - Identify the scenario: empty project, code without `CLAUDE.md`/`AGENTS.md`, or code with them.
 - If there is code, use CodeGraph first, then delegate the broad reading to one read-only `Explore` agent with this brief: "Review manifests and scripts, structure, tests (runner, E2E, where they live, current failures), linters, CI workflows, config, README, AGENTS.md, CLAUDE.md, `.cursorrules` or similar, and recent git history. Return at most ~2k tokens: **Facts** (stack, exact commands, test setup, CI, conventions seen in code, with path:line); **Discrepancies** between instruction files and code; **Quality infra status** (unit tests, E2E, CI on PRs, lint/typecheck, `## Verification` present or not); **Sensitive areas** (auth, permissions, payments, data deletion, migrations, secrets, with paths); **Open decisions** only the user can answer. Ask the user nothing."
+- Detect the tooling for each external service the project uses (hosting, database, auth, payments, CDN/DNS, e.g. Vercel, Supabase, Cloudflare, Stripe): connected MCP servers (`claude mcp list`) and installed CLIs (`<cli> --version`, noting outdated ones). Find which project/environment each one points to (e.g. which branch deploys to production) through its read-only commands.
 - Verify yourself every command you plan to document, through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`. A failing suite gives you the known baseline.
 - Read prior decisions and reuse them instead of re-asking: in Engram mode run `mem_current_project`, then `mem_search`; in file mode read `MEMORY.md` if present.
 - Show a short summary: what you know, discrepancies, missing quality infra.
@@ -32,6 +35,11 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - New project: vision, problem, users, stack, non-negotiable constraints, how success is validated.
 - Existing project: unwritten business rules, gotchas, banned libraries or practices, deployment, recurring friction, which actions require confirmation.
 - Each discrepancy found in step 1.
+- Environments and infrastructure (new and existing projects): how many environments (dev, preview, prod) and whether each has its own database; which branch deploys where; secrets per environment and where they live (`.env.example` with names only); seeds and destructive scripts run only against dev; backups of prod data. Recommend a separate dev database before anything that writes real data (payments, orders, user content), and say plainly when the only database is production.
+- Schema changes: recommend versioned migrations in the repo with the stack's own tool (Supabase CLI, Prisma, Drizzle, Rails, Django, etc.), never ad-hoc edits in a dashboard. This applies to every database; only the tool changes. Ask whether to adopt it now or record it as debt.
+- Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
+- Internationalization: the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
+- Pending work: debt, next steps, and open decisions go to the memory backend, not to `CLAUDE.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
 - Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never.
 - Authorization: if the project has users/roles (Supabase RLS, Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment; they are usually the highest-value tests.
 - Stop when the frontier is empty and the user confirms shared understanding.
@@ -41,8 +49,10 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
 - **Purpose**: what, for whom.
 - **Stack and non-obvious structure.**
 - **Commands** (exact, verified): install, dev, test (including a single test), lint, typecheck, build.
-- **Conventions**: language of code/UI/docs, naming, mandatory patterns, the established idiom of each technology in use (name them).
+- **Conventions**: always include the i18n rule (unless the user opted out): "Every user-facing string goes through `<i18n library>`; default locale `<locale>`; dates and currency formatted by locale; never hardcode UI copy." If the library is not set up yet, add: "Until it lands, do not add new hardcoded user-facing strings without telling the user." Then: language of code/comments/docs, naming, mandatory patterns, the established idiom of each technology in use (name them).
 - **Domain rules and gotchas**: mistakes an AI would make here.
+- **Environments**: each environment with its database and the branch that deploys to it; how schema changes ship (migration tool and folder, or "manual, by the user" until adopted).
+- **Tooling**: the concrete MCP or CLI per service, the project/environment it targets, and its read/mutate rule (e.g. "Vercel MCP, project `x`: reads free, mutations ask first"). Name real tools, never "use an MCP if available".
 - **Boundaries**: always / ask first / never (e.g. remote DB seeds, pushes to `main` that deploy).
 - `## Verification` (always; gentle-ai hands it to writers and verifiers as the authorized commands):
   ```markdown
