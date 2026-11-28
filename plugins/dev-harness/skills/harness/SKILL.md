@@ -40,7 +40,7 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
 - Internationalization: the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
 - Pending work: debt, next steps, and open decisions go to the memory backend, not to `CLAUDE.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
-- Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never.
+- Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never. Checks deferred to later are recorded as debt with their trigger: E2E when a critical user flow exists (e.g. purchase), migration validation when a dev database exists, authorization tests when roles exist, performance budgets (e.g. Lighthouse) when performance is a requirement.
 - Authorization: if the project has users/roles (Supabase RLS, Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment; they are usually the highest-value tests.
 - Stop when the frontier is empty and the user confirms shared understanding.
 
@@ -60,6 +60,7 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
   - Typecheck: `<cmd>` · Tests: `<cmd>` (single file: `<cmd>`) · Lint: `<cmd on touched files>` · Build: `<cmd>` when <condition>
   - E2E: `<cmd>` when <user flow/UI changed> (or "none yet")
   - Tests live in: <paths and naming>; reuse helpers/mocks in <paths>
+  - CI: `<workflow path>` on <trigger>: <steps> (or "none yet")
   - Known baseline failures (not regressions): <list or "none">
   - Noisy commands: run through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`
   ```
@@ -83,7 +84,9 @@ And create `MEMORY.md` with sections `## Current state`, `## Decisions (and why)
 For each missing piece the user wants now, propose the minimal, free, stack-conventional setup and ask before adding dependencies or files:
 - Test runner (if none) with one example test.
 - E2E runner (e.g. Playwright) with auth setup, mobile and desktop projects if the UI is responsive, one smoke test, test credentials from env vars the user adds; E2E must not destroy shared data.
-- CI on pull requests: typecheck, unit tests, lint of changed files, dependency audit. Tell the user to enable branch protection themselves.
+- Baseline CI on pull requests (one fast job, target under 5 minutes): install from the lockfile, typecheck, lint (whole repo when clean, changed files only while there is baseline debt), unit tests when a runner exists, build with placeholder env (never real secrets), dependency audit (report-only until clean, then blocking on critical). Workflow hygiene: `concurrency` with `cancel-in-progress`, dependency cache, `timeout-minutes`, least-privilege `permissions`. Run the workflow's steps locally before reporting it done.
+- Dependency updates: Dependabot (or Renovate) config, weekly, grouped minor/patch into one PR.
+- Tell the user to do in GitHub settings themselves: branch protection on the default branch requiring the CI check, and secret scanning push protection.
 - Authorization tests (if chosen): sign in as each test role through the app's own client and assert allowed and denied actions; separate script (e.g. `test:authz`), excluded from the default run, out of CI when they hit a shared DB.
 - Green baseline: known-broken tests skipped with a TODO and reason; lint only changed files; audit step report-only until fixed (ask before `audit fix`). Record each as debt (memory backend) and the baseline in `## Verification`.
 - Verify each new script runs at least once before reporting it done.
