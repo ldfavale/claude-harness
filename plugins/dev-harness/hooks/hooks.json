@@ -1,5 +1,5 @@
 {
-  "description": "dev-harness: installs run-quiet.mjs and injects its one-line usage rule at session start",
+  "description": "dev-harness: installs run-quiet.mjs and injects its rules (run-quiet, i18n-first, grow CI from failures) at session start",
   "hooks": {
     "SessionStart": [
       {
