@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, summarize, safeLabel, pruneLogs, trimStats } from "../plugins/dev-harness/scripts/run-quiet.mjs";
+import { parseArgs, summarize, safeLabel, pruneLogs, trimStats, commandKey, isRepeatedFailure } from "../plugins/dev-harness/scripts/run-quiet.mjs";
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "plugins", "dev-harness", "scripts", "run-quiet.mjs");
 const tempDir = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `run-quiet-${name}-`));
@@ -220,4 +220,65 @@ test("trimStats keeps the newest whole rows once the file is too big", () => {
   const kept = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l).i);
   assert.equal(kept.length, 50);
   assert.equal(kept.at(-1), 99);
+});
+
+test("a repeated failure shows the whole output unfiltered, capped at the last 400 lines", () => {
+  const lines = ["Error: boom", ...numbered(100)];
+  const out = summarize({ ok: false, status: "exit=1", label: "t", secs: 0, lines, tail: null, logPath: "l", repeated: true }).join("\n");
+  assert.match(out, /repeated failure: full output \(101 of 101 lines\)/);
+  assert.equal(out.split("\n").filter((l) => /row-\d+;/.test(l)).length, 100);
+  assert.doesNotMatch(out, /--- relevant lines ---/);
+  assert.match(out, /full log: l/);
+  const big = summarize({ ok: false, status: "exit=1", label: "t", secs: 0, lines: numbered(1000), tail: null, logPath: "l", repeated: true }).join("\n");
+  assert.match(big, /last 400 of 1000 lines/);
+  assert.match(big, /row-999;/);
+  assert.doesNotMatch(big, /row-599;/);
+});
+
+test("commandKey is a short hash that depends on command and directory and hides both", () => {
+  const k = commandKey("npm test --token=sk-1", "/repo");
+  assert.match(k, /^[0-9a-f]{16}$/);
+  assert.equal(k, commandKey("npm test --token=sk-1", "/repo"));
+  assert.notEqual(k, commandKey("npm test --token=sk-1", "/other"));
+  assert.notEqual(k, commandKey("npm run lint", "/repo"));
+});
+
+test("isRepeatedFailure looks only at the last run of the same command within the window", () => {
+  const now = Date.parse("2026-01-01T12:00:00Z");
+  const at = (min) => new Date(now - min * 60000).toISOString();
+  const row = (key, ok, min) => ({ key, ok, t: at(min) });
+  assert.equal(isRepeatedFailure([row("a", false, 5)], "a", now), true);
+  assert.equal(isRepeatedFailure([row("a", false, 5), row("b", false, 1)], "a", now), true);
+  assert.equal(isRepeatedFailure([row("a", false, 9), row("a", true, 5)], "a", now), false);
+  assert.equal(isRepeatedFailure([row("a", false, 31)], "a", now), false);
+  assert.equal(isRepeatedFailure([row("b", false, 1)], "a", now), false);
+  assert.equal(isRepeatedFailure([], "a", now), false);
+});
+
+test("end to end: the second consecutive failure of a command prints its full output", () => {
+  const dir = tempDir("repeat");
+  const env = { RUN_QUIET_STATS_FILE: path.join(dir, "s.jsonl"), RUN_QUIET_LOG_DIR: dir };
+  const cmd = nodeCmd("for (let i = 0; i < 60; i++) console.log('row-' + i + ';'); process.exit(2)");
+  const first = run(["--label", "t", "--", cmd], env);
+  assert.doesNotMatch(first.stdout, /repeated failure/);
+  const second = run(["--label", "t", "--", cmd], env);
+  assert.equal(second.status, 2);
+  assert.match(second.stdout, /repeated failure: full output \(60 of 60 lines\)/);
+  assert.match(second.stdout, /row-0;/);
+  assert.match(fs.readFileSync(env.RUN_QUIET_STATS_FILE, "utf8"), /"key":"[0-9a-f]{16}"/);
+});
+
+test("end to end: another command in between does not reset the count; a success of the same command does", () => {
+  const dir = tempDir("repeat");
+  const env = { RUN_QUIET_STATS_FILE: path.join(dir, "s.jsonl"), RUN_QUIET_LOG_DIR: dir };
+  // the same command fails or passes depending on a flag file, so its key stays the same
+  const flag = path.join(dir, "pass");
+  const cmd = nodeCmd(`process.exit(require('fs').existsSync(${JSON.stringify(flag)}) ? 0 : 1)`);
+  run(["--", cmd], env);
+  assert.doesNotMatch(run(["--", nodeCmd("process.exit(3)")], env).stdout, /repeated failure/);
+  assert.match(run(["--", cmd], env).stdout, /repeated failure/);
+  fs.writeFileSync(flag, "");
+  assert.equal(run(["--", cmd], env).status, 0);
+  fs.rmSync(flag);
+  assert.doesNotMatch(run(["--", cmd], env).stdout, /repeated failure/);
 });
