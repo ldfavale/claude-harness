@@ -9,7 +9,7 @@ Goal: produce a project `CLAUDE.md` that makes any future session productive fro
 
 Additional focus from the user: $ARGUMENTS
 
-This is an explicit, read-only-until-approved workflow: write nothing until step 4.
+This is an explicit, read-only-until-approved workflow: write, install, or change nothing without the user's approval of that specific change.
 
 ## What gentle-ai already owns (never duplicate or contradict it in the project file)
 Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first policy, delegation, review lifecycle, and commit slicing are global. The project `CLAUDE.md` holds only project facts and decisions those mechanisms consume.
@@ -38,7 +38,7 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - Environments and infrastructure (new and existing projects): how many environments (dev, preview, prod) and whether each has its own database; which branch deploys where; secrets per environment and where they live (`.env.example` with names only); seeds and destructive scripts run only against dev; backups of prod data. Recommend a separate dev database before anything that writes real data (payments, orders, user content), and say plainly when the only database is production.
 - Schema changes: recommend versioned migrations in the repo with the stack's own tool (Supabase CLI, Prisma, Drizzle, Rails, Django, etc.), never ad-hoc edits in a dashboard. This applies to every database; only the tool changes. Ask whether to adopt it now or record it as debt.
 - Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
-- Internationalization: the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
+- Internationalization (projects with a user interface only): the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
 - Pending work: debt, next steps, and open decisions go to the memory backend, not to `CLAUDE.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
 - Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never. Checks deferred to later are recorded as debt with their trigger: E2E when a critical user flow exists (e.g. purchase), migration validation when a dev database exists, authorization tests when roles exist, performance budgets (e.g. Lighthouse) when performance is a requirement.
 - Authorization: if the project has users/roles (Supabase RLS, Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment; they are usually the highest-value tests.
@@ -49,7 +49,7 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
 - **Purpose**: what, for whom.
 - **Stack and non-obvious structure.**
 - **Commands** (exact, verified): install, dev, test (including a single test), lint, typecheck, build.
-- **Conventions**: always include the i18n rule (unless the user opted out): "Every user-facing string goes through `<i18n library>`; default locale `<locale>`; dates and currency formatted by locale; never hardcode UI copy." If the library is not set up yet, add: "Until it lands, do not add new hardcoded user-facing strings without telling the user." Then: language of code/comments/docs, naming, mandatory patterns, the established idiom of each technology in use (name them).
+- **Conventions**: in projects with a user interface, include the i18n rule (unless the user opted out): "Every user-facing string goes through `<i18n library>`; default locale `<locale>`; dates and currency formatted by locale; never hardcode UI copy." If the library is not set up yet, add: "Until it lands, do not add new hardcoded user-facing strings without telling the user." Then: language of code/comments/docs, naming, mandatory patterns, the established idiom of each technology in use (name them).
 - **Domain rules and gotchas**: mistakes an AI would make here.
 - **Environments**: each environment with its database and the branch that deploys to it; how schema changes ship (migration tool and folder, or "manual, by the user" until adopted).
 - **Tooling**: the concrete MCP or CLI per service, the project/environment it targets, and its read/mutate rule (e.g. "Vercel MCP, project `x`: reads free, mutations ask first"). Name real tools, never "use an MCP if available".
@@ -64,7 +64,7 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
   - Known baseline failures (not regressions): <list or "none">
   - Noisy commands: run through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`
   ```
-- `## High-risk areas` (always; feeds gentle-ai Task Size items 1-5 and review lens selection): 4-8 one-line items with this project's concrete paths and rules, e.g. "`supabase/migrations/**`: migrations, item 1", "RLS policies in `<path>`: every table change needs an authz test, item 2", "push to `main` deploys to production, item 5". Only project-specific items.
+- `## High-risk areas` (always; feeds gentle-ai Task Size high-risk items and review lens selection): 4-8 one-line items with this project's concrete paths and rules. Tag each with the item's number AND its name, as listed in the current global rules, so a renumbering stays detectable: e.g. "`<migrations path>`: migrations, item 1 (data)", "auth rules in `<path>`: every change needs an authz test, item 2 (security)", "push to `main` deploys to production, item 5 (delivery)". Without gentle-ai, keep only the name. In an audit, fix tags whose number and name no longer match. Only project-specific items.
 
 If a `CLAUDE.md` already exists, keep what works and edit only what is needed. If an `AGENTS.md` exists, keep one source of truth and make the other import or point to it.
 
