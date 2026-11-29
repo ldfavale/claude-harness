@@ -15,12 +15,12 @@ This command only thinks; gentle-ai executes. Write no files, plan no tasks, pic
 Gather only the facts that change which questions to ask: what already exists and can be reused, which tables, policies, and permissions are involved.
 - One parallel batch, at most 3 calls. No Explore subagent, no full mapping.
 - Use `codegraph_explore` when the project has a `.codegraph/` index; otherwise use bounded Grep/Glob.
-- When data or permissions are involved, also Grep the schema sources (`**/*.sql`, `supabase/**`, policy or rules files): code indexes may not cover them.
+- When data or permissions are involved, also Grep the schema and policy sources the project uses (migrations, `**/*.sql`, ORM schemas, security rules or policy files): code indexes may not cover them.
 - Record `git rev-parse --short HEAD` as the snapshot of these facts.
 - Never ask the user a fact you can look up; state it as an assumption they can correct.
 
 ## 2. Interview
-Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rounds with a recommended answer each; the user opted into rounds by running this command). Override: when a question needs a fact during the interview, look it up inline with one bounded codegraph or Grep call instead of dispatching a sub-agent.
+Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rounds with a recommended answer each; the user opted into rounds by running this command).
 
 Seed the design tree from this checklist. Cover only the dimensions that apply to this feature and skip the rest silently:
 - Goal, users, and roles: what problem it solves and for whom.
@@ -75,4 +75,4 @@ Goal: <one or two lines: problem, for whom>
 Never add tasks, file lists, implementation steps, size, or route to the brief.
 
 ## 4. Close
-Tell the user, in their language, to run `/clear` and paste the brief, so the implementation session starts without the interview in its context. Do not start implementing in this session.
+Tell the user, in their language, to run `/clear` and paste the brief, so the implementation session starts without the interview in its context. Do not start implementing in this session. Without gentle-ai the brief still works: it is a self-contained spec for any fresh session.
