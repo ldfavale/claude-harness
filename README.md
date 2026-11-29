@@ -25,7 +25,24 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
-| `run-quiet.mjs` | Runs a command and prints a compact pass/fail summary. Installed to `~/.claude/harness/bin` by the SessionStart hook, which also injects the session rules from `scripts/rules.md`: run-quiet usage, i18n from day one, and grow CI from failures. | ~250 tokens per session |
+| `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log path is printed when there is something to read. | Saves tokens |
+| SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing or its high-risk list changed. | Roughly 300 tokens per session (estimate) |
+
+## Measure it
+
+```
+node ~/.claude/harness/bin/run-quiet.mjs --stats
+```
+
+Shows runs, failures, and output characters avoided, from `~/.claude/harness/stats.jsonl` (local only; it stores labels, which default to the command text, so pass `--label` for commands carrying sensitive values; full logs go to the system temp folder). The token figure is an estimate at 4 characters per token and does not subtract reruns or full-log reads. It measures output volume, not bugs prevented.
+
+## Develop
+
+```
+node --test tests/plugin.test.mjs tests/run-quiet.test.mjs
+```
+
+CI runs the same on Linux and Windows. The tests cover the output filter, the compatibility check, version sync, and skill references. They do not test how a model follows the skills.
 
 ## Flow
 
@@ -39,6 +56,16 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 
 - `systematic-debugging`: from [obra/superpowers](https://github.com/obra/superpowers) (MIT), see `plugins/dev-harness/third_party/superpowers`.
 - `grilling`: from [mattpocock/skills](https://github.com/mattpocock/skills).
+
+## Compatibility with gentle-ai
+
+gentle-ai wins every overlap. The one coupling is the high-risk item numbers `/harness` writes into project files: each tag carries number and name, and the hook compares the names with the installed gentle-ai (`HIGH_RISK_ITEMS` in `session-start.mjs`). It is a text check: it detects renumbered or renamed items, not changes in meaning.
+
+Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` or `~/.claude/skills`.
+
+## v2.2 changes
+
+`run-quiet` no longer hides unrecognized errors or warnings, saves full logs, records stats, and rejects bad options. Added tests, CI, and the gentle-ai check. `grilling` asks at most 5 questions per round and looks facts up inline instead of spawning agents. `systematic-debugging` is one short file. The i18n rule applies to projects with a UI.
 
 ## v2 changes
 
