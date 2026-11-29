@@ -13,7 +13,8 @@
 // Without --label, stats and log names record only the program name, never its arguments.
 // When the same command (same text, same directory) fails again within 30 minutes of its last run,
 // which also failed, the summary is replaced by the whole output (last 400 lines): the short form
-// already proved not to be enough.
+// already proved not to be enough. If that same output (timings ignored) was already shown in full,
+// one line says so instead of repeating it.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -74,10 +75,20 @@ export function commandKey(command, cwd) {
   return createHash("sha256").update(`${cwd}\0${command}`).digest("hex").slice(0, 16);
 }
 
-// True when the latest recorded run of this command failed less than windowMs ago.
-export function isRepeatedFailure(rows, key, now = Date.now(), windowMs = REPEAT_WINDOW_MS) {
+// Durations, clock times and ISO timestamps change on every run; they are left out when comparing outputs.
+const TIMING_RE = /\b\d+(?:\.\d+)?\s?(?:ms|s|sec|seconds?|min)\b|\b\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\b|\b\d{4}-\d{2}-\d{2}T[\d:.]+Z?/g;
+
+// Fingerprint of an output, to tell whether a rerun printed anything new. The output itself is not stored.
+export function outputHash(text) {
+  return createHash("sha256").update(text.replace(TIMING_RE, "#")).digest("hex").slice(0, 16);
+}
+
+// How much of a failing run to print: "summary" unless the latest run of this command also failed
+// within windowMs; then "full", or "unchanged" when this exact output was already shown in full.
+export function failureMode(rows, key, outHash, now = Date.now(), windowMs = REPEAT_WINDOW_MS) {
   const last = rows.findLast((r) => r.key === key);
-  return Boolean(last) && last.ok === false && now - Date.parse(last.t) <= windowMs;
+  if (!last || last.ok !== false || now - Date.parse(last.t) > windowMs) return "summary";
+  return last.fullHash === outHash ? "unchanged" : "full";
 }
 
 // Indices, in output order, of the lines matching failure patterns, capped to the last `limit`.
@@ -106,7 +117,7 @@ function relevantLines(lines, limit) {
 }
 
 // Pure formatter: takes the cleaned output lines and returns the lines to print.
-export function summarize({ ok, status, label, secs, lines, tail, logPath, repeated = false }) {
+export function summarize({ ok, status, label, secs, lines, tail, logPath, mode = "summary" }) {
   const summary = lines.filter((l) => SUMMARY_RE.test(l));
   if (ok) {
     const out = [`✓ ${label} (${secs}s)`];
@@ -121,7 +132,12 @@ export function summarize({ ok, status, label, secs, lines, tail, logPath, repea
   }
   const out = [`✗ ${label} ${status} (${secs}s)`];
   for (const l of summary.slice(0, 8)) out.push("  " + l.trim());
-  if (repeated) {
+  if (mode === "unchanged") {
+    out.push("  same output as the previous run (timings ignored): the last change did not affect this failure");
+    out.push(`  full log: ${logPath}`);
+    return out;
+  }
+  if (mode === "full") {
     const full = lines.slice(-Math.max(tail ?? 0, FULL_TAIL));
     const count = full.length === lines.length ? `${lines.length} of ${lines.length}` : `last ${full.length} of ${lines.length}`;
     out.push(`  --- repeated failure: full output (${count} lines) ---`);
@@ -244,8 +260,9 @@ function main() {
     // eslint-disable-next-line no-control-regex
     const clean = out.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
     const lines = clean.split(/\r?\n/).filter((l) => l.trim());
-    const repeated = !ok && isRepeatedFailure(readRows(), key);
-    const printed = summarize({ ok, status, label, secs, lines, tail: opts.tail, logPath, repeated }).join("\n");
+    const outHash = outputHash(clean);
+    const mode = ok ? "summary" : failureMode(readRows(), key, outHash);
+    const printed = summarize({ ok, status, label, secs, lines, tail: opts.tail, logPath, mode }).join("\n");
     // a log is written only when the summary points to it
     if (printed.endsWith(`full log: ${logPath}`)) {
       try {
@@ -263,7 +280,9 @@ function main() {
     }
     try {
       fs.mkdirSync(path.dirname(statsFile()), { recursive: true });
-      const row = { t: new Date().toISOString(), label: storedLabel, key, ok, secs, rawChars: clean.length, shownChars: printed.length };
+      // fullHash: the output this command has already shown in full, so an identical rerun prints one line
+      const fullHash = mode === "summary" ? undefined : outHash;
+      const row = { t: new Date().toISOString(), label: storedLabel, key, fullHash, ok, secs, rawChars: clean.length, shownChars: printed.length };
       fs.appendFileSync(statsFile(), JSON.stringify(row) + "\n");
       trimStats(statsFile());
     } catch {
