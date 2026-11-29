@@ -270,8 +270,10 @@ test("outputHash ignores timings and clock times but not counts or messages", ()
 
 test("an unchanged repeated failure prints one line instead of the output", () => {
   const out = summarize({ ok: false, status: "exit=1", label: "t", secs: 0, lines: ["Error: boom", ...numbered(50)], tail: null, logPath: "l", mode: "unchanged" }).join("\n");
-  assert.match(out, /same output as the previous run \(timings ignored\): the last change did not affect this failure/);
+  assert.match(out, /Same output as the previous failing run \(timings ignored\); not repeated\.$/m);
   assert.doesNotMatch(out, /row-\d+;/);
+  // states only what the tool knows: no claim about whether or how the code changed
+  assert.doesNotMatch(out, /change|effect|fix/i);
   assert.match(out, /full log: l/);
 });
 
@@ -288,9 +290,9 @@ test("end to end: the second consecutive failure of a command prints its full ou
   assert.match(fs.readFileSync(env.RUN_QUIET_STATS_FILE, "utf8"), /"key":"[0-9a-f]{16}"/);
   const third = run(["--label", "t", "--", cmd], env);
   assert.equal(third.status, 2);
-  assert.match(third.stdout, /same output as the previous run/);
+  assert.match(third.stdout, /Same output as the previous failing run/);
   assert.doesNotMatch(third.stdout, /row-0;/);
-  assert.match(run(["--label", "t", "--", cmd], env).stdout, /same output as the previous run/);
+  assert.match(run(["--label", "t", "--", cmd], env).stdout, /Same output as the previous failing run/);
 });
 
 test("end to end: a repeated failure whose output changed is shown in full again", () => {
@@ -301,7 +303,7 @@ test("end to end: a repeated failure whose output changed is shown in full again
   const cmd = nodeCmd(`console.log(require('fs').existsSync(${JSON.stringify(flag)}) ? 'Error: second cause' : 'Error: first cause'); process.exit(1)`);
   run(["--", cmd], env);
   run(["--", cmd], env);
-  assert.match(run(["--", cmd], env).stdout, /same output as the previous run/);
+  assert.match(run(["--", cmd], env).stdout, /Same output as the previous failing run/);
   fs.writeFileSync(flag, "");
   const changed = run(["--", cmd], env);
   assert.match(changed.stdout, /repeated failure: full output/);

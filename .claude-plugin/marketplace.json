@@ -9,7 +9,7 @@
       "name": "dev-harness",
       "description": "Lightweight companion to gentle-ai: /feature interview brief, /harness project setup, systematic-debugging, run-quiet output filter.",
       "source": "./plugins/dev-harness",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "category": "development",
       "tags": [
         "gentle-ai",
