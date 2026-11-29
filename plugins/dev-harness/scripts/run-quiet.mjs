@@ -11,7 +11,11 @@
 // ~/.claude/harness/logs and are pruned by age and count.
 // Each run appends one line to a stats file, so the savings can be measured instead of assumed.
 // Without --label, stats and log names record only the program name, never its arguments.
+// When the same command (same text, same directory) fails again within 30 minutes of its last run,
+// which also failed, the summary is replaced by the whole output (last 400 lines): the short form
+// already proved not to be enough.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -28,6 +32,8 @@ const RAW_TAIL = 15;
 const LOG_LIMITS = { maxAgeDays: 7, maxFiles: 50 };
 const LOG_NAME_RE = /-\d+-\d+\.log$/;
 const STATS_MAX_BYTES = 1024 * 1024;
+const REPEAT_WINDOW_MS = 30 * 60 * 1000;
+const FULL_TAIL = 400;
 // a line that is only a file path: eslint prints it once, above its line:column errors
 const PATH_RE = /^(?:[A-Za-z]:)?[^:*?"<>|]*[\\/][^:*?"<>|\\/]+\.\w{1,5}$/;
 const POSITION_RE = /^\s+\d+:\d+\s/;
@@ -63,6 +69,17 @@ export function safeLabel(command) {
   return (name && name.split(/[\\/]/).pop()) || "command";
 }
 
+// Identifies a command run without storing it: a hash of the directory and the command text.
+export function commandKey(command, cwd) {
+  return createHash("sha256").update(`${cwd}\0${command}`).digest("hex").slice(0, 16);
+}
+
+// True when the latest recorded run of this command failed less than windowMs ago.
+export function isRepeatedFailure(rows, key, now = Date.now(), windowMs = REPEAT_WINDOW_MS) {
+  const last = rows.findLast((r) => r.key === key);
+  return Boolean(last) && last.ok === false && now - Date.parse(last.t) <= windowMs;
+}
+
 // Indices, in output order, of the lines matching failure patterns, capped to the last `limit`.
 // A kept line:column error also keeps the file header it belongs to.
 function relevantLines(lines, limit) {
@@ -89,7 +106,7 @@ function relevantLines(lines, limit) {
 }
 
 // Pure formatter: takes the cleaned output lines and returns the lines to print.
-export function summarize({ ok, status, label, secs, lines, tail, logPath }) {
+export function summarize({ ok, status, label, secs, lines, tail, logPath, repeated = false }) {
   const summary = lines.filter((l) => SUMMARY_RE.test(l));
   if (ok) {
     const out = [`✓ ${label} (${secs}s)`];
@@ -104,6 +121,14 @@ export function summarize({ ok, status, label, secs, lines, tail, logPath }) {
   }
   const out = [`✗ ${label} ${status} (${secs}s)`];
   for (const l of summary.slice(0, 8)) out.push("  " + l.trim());
+  if (repeated) {
+    const full = lines.slice(-Math.max(tail ?? 0, FULL_TAIL));
+    const count = full.length === lines.length ? `${lines.length} of ${lines.length}` : `last ${full.length} of ${lines.length}`;
+    out.push(`  --- repeated failure: full output (${count} lines) ---`);
+    for (const l of full) out.push("  " + l.slice(0, 300));
+    out.push(`  full log: ${logPath}`);
+    return out;
+  }
   const shown = relevantLines(lines, tail ?? MATCH_TAIL);
   if (shown.size) {
     out.push("  --- relevant lines ---");
@@ -153,6 +178,15 @@ function statsFile() {
   return process.env.RUN_QUIET_STATS_FILE || path.join(os.homedir(), ".claude", "harness", "stats.jsonl");
 }
 
+// The recorded runs that previous runs may read; empty when there are none yet or the file is unreadable.
+function readRows() {
+  try {
+    return fs.readFileSync(statsFile(), "utf8").split("\n").filter(Boolean).map(parseRow).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 function parseRow(line) {
   try {
     const row = JSON.parse(line);
@@ -195,6 +229,7 @@ function main() {
   // the printed label may show the command (it is already in the transcript); the persisted one may not
   const label = opts.label ?? (opts.command.length > 60 ? opts.command.slice(0, 57) + "..." : opts.command);
   const storedLabel = opts.label ?? safeLabel(opts.command);
+  const key = commandKey(opts.command, process.cwd());
   const logDir = process.env.RUN_QUIET_LOG_DIR || path.join(os.homedir(), ".claude", "harness", "logs");
   const slug = storedLabel.replace(/[^a-z0-9_-]+/gi, "-").slice(0, 40) || "run";
   const logPath = path.join(logDir, `${slug}-${Date.now()}-${process.pid}.log`);
@@ -209,7 +244,8 @@ function main() {
     // eslint-disable-next-line no-control-regex
     const clean = out.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
     const lines = clean.split(/\r?\n/).filter((l) => l.trim());
-    const printed = summarize({ ok, status, label, secs, lines, tail: opts.tail, logPath }).join("\n");
+    const repeated = !ok && isRepeatedFailure(readRows(), key);
+    const printed = summarize({ ok, status, label, secs, lines, tail: opts.tail, logPath, repeated }).join("\n");
     // a log is written only when the summary points to it
     if (printed.endsWith(`full log: ${logPath}`)) {
       try {
@@ -227,7 +263,7 @@ function main() {
     }
     try {
       fs.mkdirSync(path.dirname(statsFile()), { recursive: true });
-      const row = { t: new Date().toISOString(), label: storedLabel, ok, secs, rawChars: clean.length, shownChars: printed.length };
+      const row = { t: new Date().toISOString(), label: storedLabel, key, ok, secs, rawChars: clean.length, shownChars: printed.length };
       fs.appendFileSync(statsFile(), JSON.stringify(row) + "\n");
       trimStats(statsFile());
     } catch {

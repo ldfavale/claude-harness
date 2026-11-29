@@ -8,7 +8,7 @@ description: "Trigger: non-obvious bug, flaky or intermittent test, unexplained 
 **No fix before you can state the root cause and the evidence for it.** A symptom patch is not a fix.
 
 ## 1. Investigate
-- Read the whole error and stack trace, not just the first line. If output was filtered, open the full log.
+- Read the whole error and stack trace, not just the first line. If output was filtered, open the full log. A second failure of the same command is the signal that the short form is not enough: read its full output before changing anything else.
 - Reproduce it. If you cannot, gather more data; do not guess.
 - Check what changed: diff, recent commits, dependencies, config, environment.
 - Several components (CI → build → deploy, client → API → database): log what enters and leaves each boundary, run once, and find which boundary breaks before looking inside it. Log whether a secret is set, never its value.

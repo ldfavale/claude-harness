@@ -25,7 +25,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
-| `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. | Saves tokens |
+| `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. When the same command fails again within 30 minutes, it prints the whole output (last 400 lines) instead of the summary. | Saves tokens |
 | SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing or its high-risk list changed. | Roughly 300 tokens per session (estimate) |
 
 ## Measure it
@@ -62,6 +62,10 @@ CI runs the same on Linux and Windows. The tests cover the output filter, the co
 gentle-ai wins every overlap. The hook depends on two pieces of gentle-ai's global `CLAUDE.md` text: the `## Implementation Routing` heading, which detects it (`GENTLE_AI_MARKER` in `session-start.mjs`), and the high-risk item numbers `/harness` writes into project files: each tag carries number and name, and the hook compares the names with the installed gentle-ai (`HIGH_RISK_ITEMS`). It is a text check: it detects renumbered or renamed items, not changes in meaning.
 
 Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` or `~/.claude/skills`.
+
+## v2.3 changes
+
+`run-quiet` escalates on repeated failures: the second consecutive failure of the same command in the same directory prints the full output, so a debugging loop does not depend on the model choosing to open the log. Commands are recognized by a hash of their text and directory; the text itself is not stored.
 
 ## v2.2 changes
 
