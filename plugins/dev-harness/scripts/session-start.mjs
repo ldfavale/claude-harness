@@ -13,8 +13,11 @@ import { fileURLToPath } from "node:url";
 // Labels of gentle-ai's Task Size high-risk list that /harness tags as "item N (label)".
 const HIGH_RISK_ITEMS = ["(1) data", "(2) security", "(3) contracts", "(4) concurrency", "(5) delivery", "(6) no test"];
 
+// Heading that marks gentle-ai's orchestrator rules in the global CLAUDE.md: the second text coupling.
+const GENTLE_AI_MARKER = "## Implementation Routing";
+
 export function checkGentleAi(globalClaudeMd) {
-  if (!globalClaudeMd || !globalClaudeMd.includes("## Implementation Routing")) {
+  if (!globalClaudeMd || !globalClaudeMd.includes(GENTLE_AI_MARKER)) {
     return "dev-harness: gentle-ai not detected in ~/.claude/CLAUDE.md; /feature and /harness still work, but their gentle-ai hand-offs (ODD brief, high-risk item numbers) do not apply.";
   }
   const missing = HIGH_RISK_ITEMS.filter((item) => !globalClaudeMd.includes(item));

@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { checkGentleAi } from "../plugins/dev-harness/scripts/session-start.mjs";
 
@@ -56,4 +58,22 @@ test("checkGentleAi names the high-risk items that changed", () => {
   const msg = checkGentleAi(md);
   assert.match(msg, /\(4\) concurrency/);
   assert.doesNotMatch(msg, /\(1\) data/);
+});
+
+test("the hook installs the helper and prints the rules when reached through a symlinked directory", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "harness-hook-"));
+  const link = path.join(home, "linked");
+  fs.symlinkSync(path.join(plugin, "scripts"), link, "junction");
+  const r = spawnSync(process.execPath, [path.join(link, "session-start.mjs")], { env: { ...process.env, HOME: home, USERPROFILE: home }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /# dev-harness/);
+  assert.match(r.stdout, /gentle-ai not detected/);
+  assert.ok(fs.existsSync(path.join(home, ".claude", "harness", "bin", "run-quiet.mjs")));
+});
+
+test("CI actions are pinned to a commit SHA", () => {
+  const yml = fs.readFileSync(path.join(root, ".github", "workflows", "ci.yml"), "utf8");
+  const uses = [...yml.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+  assert.ok(uses.length);
+  for (const u of uses) assert.match(u, /@[0-9a-f]{40}$/);
 });

@@ -25,7 +25,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
-| `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log path is printed when there is something to read. | Saves tokens |
+| `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. | Saves tokens |
 | SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing or its high-risk list changed. | Roughly 300 tokens per session (estimate) |
 
 ## Measure it
@@ -34,7 +34,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 node ~/.claude/harness/bin/run-quiet.mjs --stats
 ```
 
-Shows runs, failures, and output characters avoided, from `~/.claude/harness/stats.jsonl` (local only; it stores labels, which default to the command text, so pass `--label` for commands carrying sensitive values; full logs go to the system temp folder). The token figure is an estimate at 4 characters per token and does not subtract reruns or full-log reads. It measures output volume, not bugs prevented.
+Shows runs, failures, and output characters avoided, from `~/.claude/harness/stats.jsonl` (local only, trimmed past 1 MB; unreadable lines are skipped and counted). Without `--label` it stores only the program name, never arguments; a `--label` you pass is stored as written. Full logs go to `~/.claude/harness/logs`, pruned after 7 days or beyond 50 files; they hold the whole command output, including anything sensitive it printed. `--tail N` caps each block of a failure summary. The token figure is an estimate at 4 characters per token and does not subtract reruns or full-log reads. It measures output volume, not bugs prevented.
 
 ## Develop
 
@@ -59,7 +59,7 @@ CI runs the same on Linux and Windows. The tests cover the output filter, the co
 
 ## Compatibility with gentle-ai
 
-gentle-ai wins every overlap. The one coupling is the high-risk item numbers `/harness` writes into project files: each tag carries number and name, and the hook compares the names with the installed gentle-ai (`HIGH_RISK_ITEMS` in `session-start.mjs`). It is a text check: it detects renumbered or renamed items, not changes in meaning.
+gentle-ai wins every overlap. The hook depends on two pieces of gentle-ai's global `CLAUDE.md` text: the `## Implementation Routing` heading, which detects it (`GENTLE_AI_MARKER` in `session-start.mjs`), and the high-risk item numbers `/harness` writes into project files: each tag carries number and name, and the hook compares the names with the installed gentle-ai (`HIGH_RISK_ITEMS`). It is a text check: it detects renumbered or renamed items, not changes in meaning.
 
 Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` or `~/.claude/skills`.
 
