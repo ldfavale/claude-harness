@@ -133,7 +133,7 @@ export function summarize({ ok, status, label, secs, lines, tail, logPath, mode 
   const out = [`✗ ${label} ${status} (${secs}s)`];
   for (const l of summary.slice(0, 8)) out.push("  " + l.trim());
   if (mode === "unchanged") {
-    out.push("  same output as the previous run (timings ignored): the last change did not affect this failure");
+    out.push("  Same output as the previous failing run (timings ignored); not repeated.");
     out.push(`  full log: ${logPath}`);
     return out;
   }
