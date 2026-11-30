@@ -17,16 +17,18 @@ Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first poli
 - When the user asks how something works under gentle-ai (e.g. what "done" means), answer from its rules first, then from the project.
 
 ## Memory backend (decide once, at the start)
-- **Engram mode**: the `mem_save` and `mem_search` tools exist in this session. Project state and decisions go to Engram; do not create a `MEMORY.md`. If a `MEMORY.md` already exists, offer to import its still-valid items into Engram and delete it.
-- **File mode**: Engram tools are absent. Use a `MEMORY.md` at the repo root (see step 3b) and import it from `CLAUDE.md`.
-- Say in one line which mode you use. Every later "record" step below means `mem_save` in Engram mode and an edit to `MEMORY.md` in file mode.
+- **Engram mode**: the `mem_save` and `mem_search` tools exist in this session. Current state, gotchas, and next steps go to Engram; do not create a `MEMORY.md`. If a `MEMORY.md` already exists, offer to import its still-valid items into Engram (its decisions go to `DECISIONS.md`) and delete it.
+- **File mode**: Engram tools are absent. Use a `MEMORY.md` at the repo root (see step 3c) and import it from `CLAUDE.md`.
+- **Both modes**: project decisions (what and why) live in `DECISIONS.md` at the repo root (step 3b), never in Engram or `MEMORY.md`.
+- Say in one line which mode you use. Every later "record" step below means `mem_save` in Engram mode and an edit to `MEMORY.md` in file mode, except decisions, which always go to `DECISIONS.md`.
 
 ## 1. Inspect (before asking anything)
 - Identify the scenario: empty project, code without `CLAUDE.md`/`AGENTS.md`, or code with them.
 - If there is code, use CodeGraph first, then delegate the broad reading to one read-only `Explore` agent with this brief: "Review manifests and scripts, structure, tests (runner, E2E, where they live, current failures), linters, CI workflows, config, README, AGENTS.md, CLAUDE.md, `.cursorrules` or similar, and recent git history. Return at most ~2k tokens: **Facts** (stack, exact commands, test setup, CI, conventions seen in code, with path:line); **Discrepancies** between instruction files and code; **Quality infra status** (unit tests, E2E, CI on PRs, lint/typecheck, `## Verification` present or not); **Sensitive areas** (auth, permissions, payments, data deletion, migrations, secrets, with paths); **Open decisions** only the user can answer. Ask the user nothing."
 - Detect the tooling for each external service the project uses (hosting, database, auth, payments, CDN/DNS, e.g. Vercel, Supabase, Cloudflare, Stripe): connected MCP servers (`claude mcp list`) and installed CLIs (`<cli> --version`, noting outdated ones). Find which project/environment each one points to (e.g. which branch deploys to production) through its read-only commands.
 - Verify yourself every command you plan to document, through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`. A failing suite gives you the known baseline.
-- Read prior decisions and reuse them instead of re-asking: in Engram mode run `mem_current_project`, then `mem_search`; in file mode read `MEMORY.md` if present.
+- Read prior decisions and reuse them instead of re-asking: read `DECISIONS.md` if present; for older decisions and state, in Engram mode run `mem_current_project`, then `mem_search`; in file mode read `MEMORY.md` if present. Decisions found in Engram or `MEMORY.md` are offered for migration to `DECISIONS.md`.
+- Engram mode only: check whether `.engram/` already exists at the repo root (git sync already on) and whether the repo is public (`gh repo view --json isPrivate`, or the remote URL; if unknown, ask).
 - Show a short summary: what you know, discrepancies, missing quality infra.
 
 ## 2. Interview
@@ -39,7 +41,8 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - Schema changes: recommend versioned migrations in the repo with the stack's own tool (Supabase CLI, Prisma, Drizzle, Rails, Django, etc.), never ad-hoc edits in a dashboard. This applies to every database; only the tool changes. Ask whether to adopt it now or record it as debt.
 - Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
 - Internationalization (projects with a user interface only): the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
-- Pending work: debt, next steps, and open decisions go to the memory backend, not to `CLAUDE.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
+- Engram git sync (Engram mode only, skip if `.engram/` already exists): ask "¿Activo la sincronización de memoria por git en este repo?" (in the user's language). If the repo is public, warn first that the synced memories would be visible to everyone. Recommend declining for public repos.
+- Pending work: debt, next steps, and open questions go to the memory backend, not to `CLAUDE.md`; settled decisions go to `DECISIONS.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
 - Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never. Checks deferred to later are recorded as debt with their trigger: E2E when a critical user flow exists (e.g. purchase), migration validation when a dev database exists, authorization tests when roles exist, performance budgets (e.g. Lighthouse) when performance is a requirement.
 - Authorization: if the project has users/roles (Supabase RLS, Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment; they are usually the highest-value tests.
 - Stop when the frontier is empty and the user confirms shared understanding.
@@ -68,17 +71,28 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
 
 If a `CLAUDE.md` already exists, keep what works and edit only what is needed. If an `AGENTS.md` exists, keep one source of truth and make the other import or point to it.
 
-## 3b. MEMORY.md (file mode only)
+## 3b. DECISIONS.md (both modes)
+Add to `CLAUDE.md`:
+```markdown
+## Decisions
+@DECISIONS.md
+- Record each project decision (what and why) in DECISIONS.md, numbered D1, D2, ..., 1-2 lines each.
+- A replaced decision is rewritten in place (or removed), never accumulated. Keep the file under ~150 lines.
+- Current state, gotchas, and next steps do not go there: they belong to the memory backend.
+```
+And create `DECISIONS.md` with a one-line header, then one entry per decision from the interview and any migrated ones, e.g. `- D1: Use Postgres on Supabase. Why: RLS fits the multi-tenant model.` Commit it with the project.
+
+## 3c. MEMORY.md (file mode only)
 Add to `CLAUDE.md`:
 ```markdown
 ## Memory
 @MEMORY.md
-- When finishing a task, update MEMORY.md: current state, decisions (with their why), mistakes to avoid.
+- When finishing a task, update MEMORY.md: current state, mistakes to avoid, next steps. Decisions go to DECISIONS.md, not here.
 - Keep it to ~50 lines: one short line per item, drop what code or git already records, merge duplicates, delete what is done or stale.
 - If something becomes a permanent rule, propose moving it to CLAUDE.md.
 - Never store sensitive data.
 ```
-And create `MEMORY.md` with sections `## Current state`, `## Decisions (and why)`, `## Gotchas and lessons`, `## Next steps`. Ask in the interview whether it is committed or gitignored.
+And create `MEMORY.md` with sections `## Current state`, `## Gotchas and lessons`, `## Next steps`. Ask in the interview whether it is committed or gitignored.
 
 ## 4. Quality infra (only what the user chose)
 For each missing piece the user wants now, propose the minimal, free, stack-conventional setup and ask before adding dependencies or files:
@@ -92,4 +106,4 @@ For each missing piece the user wants now, propose the minimal, free, stack-conv
 - Verify each new script runs at least once before reporting it done.
 
 ## 5. Wrap-up
-Show the diff (or full content for new files) and wait for approval, then write. After writing, record the project decisions from the interview with their why (Engram mode: `mem_save` type `decision`, `capture_prompt: false`; file mode: `MEMORY.md`). Report what was verified, skipped, or pending.
+Show the diff (or full content for new files) and wait for approval, then write. After writing, record the project decisions from the interview with their why in `DECISIONS.md` (both modes), and the rest (current state, gotchas, next steps) in the memory backend (Engram mode: `mem_save`, `capture_prompt: false`; file mode: `MEMORY.md`). If the user accepted Engram git sync, run `engram sync` to create `.engram/` and include it in the setup commit. Report what was verified, skipped, or pending.
