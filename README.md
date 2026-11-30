@@ -39,7 +39,7 @@ Shows runs, failures, and output characters avoided, from `~/.claude/harness/sta
 ## Develop
 
 ```
-node --test tests/plugin.test.mjs tests/run-quiet.test.mjs
+node --test "tests/*.test.mjs"
 ```
 
 CI runs the same on Linux and Windows. The tests cover the output filter, the compatibility check, version sync, and skill references. They do not test how a model follows the skills.
