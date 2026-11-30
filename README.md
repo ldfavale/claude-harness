@@ -22,7 +22,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | Piece | What it does | When it costs tokens |
 |---|---|---|
 | `/dev-harness:feature <idea>` | Exhaustive interview (grilling rounds + risk checklist) for a feature that deserves it; one bounded fact lookup, no Explore subagent; outputs a brief to paste into a fresh session for gentle-ai. No plan, tasks, or code. | Only when you run it |
-| `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; optional quality infra. | Only when you run it |
+| `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; keeps decisions in `DECISIONS.md`; offers Engram git sync; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
 | `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. When the same command fails again within 30 minutes, it prints the whole output (last 400 lines) instead of the summary; if a later rerun prints that same output again, one line says so instead of repeating it. | Saves tokens |
@@ -65,12 +65,16 @@ Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` o
 
 ## Engram git sync (opt-in per project)
 
-If `engram` is installed, the plugin syncs project memories through git, but only in projects that opted in. To opt in, run `engram sync` once in the project: that creates `.engram/` at the repo root. Without that folder the hooks do nothing, so memories are never published by accident in public repos.
+If `engram` is installed, the plugin syncs project memories through git, but only in projects that opted in. To opt in, run `engram sync` once in the project (or accept the question in `/dev-harness:harness`): that creates `.engram/` at the repo root. Without that folder the hooks do nothing, so memories are never published by accident in public repos.
 
 - SessionStart: `engram sync --import`.
 - Stop: `engram sync`, then `git add .engram/` (staged only; you commit).
 
 Both are silent and never fail the session.
+
+## v2.5.0 changes
+
+`/harness` now keeps project decisions in a root `DECISIONS.md` (numbered D1, D2..., what and why in 1-2 lines, imported from `CLAUDE.md` with `@DECISIONS.md`, about 150 lines max, a replaced decision is rewritten, not accumulated), in both Engram and file mode. Engram and `MEMORY.md` hold only current state, gotchas, and next steps. In Engram mode, `/harness` also asks whether to enable git sync for the repo (warning first if the repo is public) and, if accepted, runs `engram sync` to create `.engram/` and includes it in the setup commit.
 
 ## v2.4.0 changes
 
