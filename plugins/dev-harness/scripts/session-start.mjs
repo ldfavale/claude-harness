@@ -3,26 +3,20 @@
 // 1. Copies run-quiet.mjs to a stable path (~/.claude/harness/bin) so skills and the user can call it
 //    the same way on every machine, whatever the plugin cache path is. Removes helpers dropped in v2.
 // 2. Prints the short rules; Claude Code adds SessionStart stdout to the session context.
-// 3. Warns, in one line, when gentle-ai is missing or its high-risk list no longer matches the
-//    item numbers /harness writes into project CLAUDE.md files. Silent when everything matches.
+// 3. Warns, in one line, when gentle-ai is missing. Silent when it is installed.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Labels of gentle-ai's Task Size high-risk list that /harness tags as "item N (label)".
-const HIGH_RISK_ITEMS = ["(1) data", "(2) security", "(3) contracts", "(4) concurrency", "(5) delivery", "(6) no test"];
-
-// Heading that marks gentle-ai's orchestrator rules in the global CLAUDE.md: the second text coupling.
+// Heading that marks gentle-ai's orchestrator rules in the global CLAUDE.md: the only text coupling.
 const GENTLE_AI_MARKER = "## Implementation Routing";
 
 export function checkGentleAi(globalClaudeMd) {
   if (!globalClaudeMd || !globalClaudeMd.includes(GENTLE_AI_MARKER)) {
-    return "dev-harness: gentle-ai not detected in ~/.claude/CLAUDE.md; /feature and /harness still work, but their gentle-ai hand-offs (ODD brief, high-risk item numbers) do not apply.";
+    return "dev-harness: gentle-ai not detected in ~/.claude/CLAUDE.md; /feature and /harness still work, but their gentle-ai hand-off (ODD brief) does not apply.";
   }
-  const missing = HIGH_RISK_ITEMS.filter((item) => !globalClaudeMd.includes(item));
-  if (!missing.length) return null;
-  return `dev-harness: gentle-ai's high-risk list changed (not found: ${missing.join(", ")}); item numbers in project \`## High-risk areas\` may be stale. Run /dev-harness:harness audit and update HIGH_RISK_ITEMS in dev-harness.`;
+  return null;
 }
 
 function main() {

@@ -43,9 +43,8 @@ test("skill cross-references and support files exist", () => {
   }
 });
 
-test("checkGentleAi is silent when gentle-ai and its high-risk list are present", () => {
-  const md = "## Implementation Routing\n### Task Size\nIt touches (1) data or x; (2) security: y; (3) contracts others consume; (4) concurrency; (5) delivery or environment; (6) no test would catch";
-  assert.equal(checkGentleAi(md), null);
+test("checkGentleAi is silent when gentle-ai is present, with or without a numbered risk list", () => {
+  assert.equal(checkGentleAi("## Implementation Routing\nRisk comes from `gentle-ai review assess`."), null);
 });
 
 test("checkGentleAi reports a missing gentle-ai", () => {
@@ -53,11 +52,9 @@ test("checkGentleAi reports a missing gentle-ai", () => {
   assert.match(checkGentleAi(null), /gentle-ai not detected/);
 });
 
-test("checkGentleAi names the high-risk items that changed", () => {
-  const md = "## Implementation Routing\n### Task Size\n(1) data (2) security (3) contracts (4) locking (5) delivery (6) no test";
-  const msg = checkGentleAi(md);
-  assert.match(msg, /\(4\) concurrency/);
-  assert.doesNotMatch(msg, /\(1\) data/);
+test("harness does not tag high-risk areas with gentle-ai item numbers", () => {
+  const text = fs.readFileSync(path.join(plugin, "skills", "harness", "SKILL.md"), "utf8");
+  assert.doesNotMatch(text, /item \d/);
 });
 
 test("the hook installs the helper and prints the rules when reached through a symlinked directory", () => {
