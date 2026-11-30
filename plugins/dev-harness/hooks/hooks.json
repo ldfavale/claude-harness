@@ -10,6 +10,26 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v engram >/dev/null 2>&1 && r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -d \"$r/.engram\" ] && (cd \"$r\" && engram sync --import >/dev/null 2>&1) || true",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v engram >/dev/null 2>&1 && r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -d \"$r/.engram\" ] && (cd \"$r\" && engram sync >/dev/null 2>&1 && git add .engram/ >/dev/null 2>&1) || true",
+            "timeout": 30
+          }
+        ]
       }
     ]
   }

@@ -63,6 +63,19 @@ gentle-ai wins every overlap. The hook depends on two pieces of gentle-ai's glob
 
 Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` or `~/.claude/skills`.
 
+## Engram git sync (opt-in per project)
+
+If `engram` is installed, the plugin syncs project memories through git, but only in projects that opted in. To opt in, run `engram sync` once in the project: that creates `.engram/` at the repo root. Without that folder the hooks do nothing, so memories are never published by accident in public repos.
+
+- SessionStart: `engram sync --import`.
+- Stop: `engram sync`, then `git add .engram/` (staged only; you commit).
+
+Both are silent and never fail the session.
+
+## v2.4.0 changes
+
+Added the opt-in Engram git sync hooks (SessionStart import, Stop export).
+
 ## v2.3.1 changes
 
 The unchanged-output line states only the fact (same output, not repeated) and no longer claims that the last change had no effect: the tool cannot know whether anything changed.
