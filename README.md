@@ -26,7 +26,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
 | `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. When the same command fails again within 30 minutes, it prints the whole output (last 400 lines) instead of the summary; if a later rerun prints that same output again, one line says so instead of repeating it. | Saves tokens |
-| SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing or its high-risk list changed. | Roughly 300 tokens per session (estimate) |
+| SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing. | Roughly 300 tokens per session (estimate) |
 
 ## Measure it
 
@@ -59,7 +59,7 @@ CI runs the same on Linux and Windows. The tests cover the output filter, the co
 
 ## Compatibility with gentle-ai
 
-gentle-ai wins every overlap. The hook depends on two pieces of gentle-ai's global `CLAUDE.md` text: the `## Implementation Routing` heading, which detects it (`GENTLE_AI_MARKER` in `session-start.mjs`), and the high-risk item numbers `/harness` writes into project files: each tag carries number and name, and the hook compares the names with the installed gentle-ai (`HIGH_RISK_ITEMS`). It is a text check: it detects renumbered or renamed items, not changes in meaning.
+gentle-ai wins every overlap. The hook depends on one piece of gentle-ai's global `CLAUDE.md` text: the `## Implementation Routing` heading, which detects it (`GENTLE_AI_MARKER` in `session-start.mjs`). `/harness` tags project high-risk areas by name only: gentle-ai now assesses risk natively (`gentle-ai review assess`) and no longer publishes a numbered list.
 
 Keep a single `grilling` skill: remove standalone copies in `~/.agents/skills` or `~/.claude/skills`.
 
@@ -74,7 +74,7 @@ Both are silent and never fail the session.
 
 ## v2.4.0 changes
 
-Added the opt-in Engram git sync hooks (SessionStart import, Stop export).
+Added the opt-in Engram git sync hooks (SessionStart import, Stop export). Dropped the high-risk item-number check (`HIGH_RISK_ITEMS`): gentle-ai replaced its numbered list with native risk assessment, so the hook warned on every session. `/harness` now tags high-risk areas by name only and removes old numbers in an audit.
 
 ## v2.3.1 changes
 

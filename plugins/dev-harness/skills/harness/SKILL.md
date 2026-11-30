@@ -64,7 +64,7 @@ Dense, no filler, nothing inferable from the code. Language of the file: ask in 
   - Known baseline failures (not regressions): <list or "none">
   - Noisy commands: run through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`
   ```
-- `## High-risk areas` (always; feeds gentle-ai Task Size high-risk items and review lens selection): 4-8 one-line items with this project's concrete paths and rules. Tag each with the item's number AND its name, as listed in the current global rules, so a renumbering stays detectable: e.g. "`<migrations path>`: migrations, item 1 (data)", "auth rules in `<path>`: every change needs an authz test, item 2 (security)", "push to `main` deploys to production, item 5 (delivery)". Without gentle-ai, keep only the name. In an audit, fix tags whose number and name no longer match. Only project-specific items.
+- `## High-risk areas` (always; tells the AI which paths and rules need extra care): 4-8 one-line items with this project's concrete paths and rules. Tag each with a short risk name, without numbers: e.g. "`<migrations path>`: migrations (data)", "auth rules in `<path>`: every change needs an authz test (security)", "push to `main` deploys to production (delivery)". In an audit, drop old numbered tags such as "item N (data)", keeping only the name. Only project-specific items.
 
 If a `CLAUDE.md` already exists, keep what works and edit only what is needed. If an `AGENTS.md` exists, keep one source of truth and make the other import or point to it.
 
