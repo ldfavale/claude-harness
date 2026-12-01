@@ -72,6 +72,10 @@ If `engram` is installed, the plugin syncs project memories through git, but onl
 
 Both are silent and never fail the session.
 
+## v2.6.0 changes
+
+`/harness` now picks the Dependabot cadence by project activity (weekly for an actively developed app, monthly for a stable or low-churn project) instead of always weekly: minor and patch grouped into one PR, majors left as separate PRs (never ignored), same cadence for GitHub Actions, never auto-merged when the default branch deploys. It also tells the user to enable Dependabot security updates, which arrive as soon as an advisory is published, so the slower schedule does not delay security fixes.
+
 ## v2.5.0 changes
 
 `/harness` now keeps project decisions in a root `DECISIONS.md` (numbered D1, D2..., what and why in 1-2 lines, imported from `CLAUDE.md` with `@DECISIONS.md`, about 150 lines max, a replaced decision is rewritten, not accumulated), in both Engram and file mode. Engram and `MEMORY.md` hold only current state, gotchas, and next steps. In Engram mode, `/harness` also asks whether to enable git sync for the repo (warning first if the repo is public) and, if accepted, runs `engram sync` to create `.engram/` and includes it in the setup commit.
