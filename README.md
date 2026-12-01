@@ -74,7 +74,7 @@ Both are silent and never fail the session.
 
 ## v2.6.0 changes
 
-`/harness` now picks the Dependabot cadence by project activity (weekly for an actively developed app, monthly for a stable or low-churn project) instead of always weekly: minor and patch grouped into one PR, majors left as separate PRs (never ignored), same cadence for GitHub Actions, never auto-merged when the default branch deploys. It also tells the user to enable Dependabot security updates, which arrive as soon as an advisory is published, so the slower schedule does not delay security fixes.
+`/harness` now sets Dependabot to monthly by default (weekly only when the user asks for it): minor and patch grouped into one PR, majors left as separate PRs (never ignored), same cadence for GitHub Actions, never auto-merged when the default branch deploys. It also tells the user to enable Dependabot security updates, which arrive as soon as an advisory is published, so the monthly schedule does not delay security fixes.
 
 ## v2.5.0 changes
 
