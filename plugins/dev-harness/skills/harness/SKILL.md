@@ -28,13 +28,14 @@ Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first poli
 - Detect the tooling for each external service the project uses (hosting, database, auth, payments, CDN/DNS, e.g. Vercel, Supabase, Cloudflare, Stripe): connected MCP servers (`claude mcp list`) and installed CLIs (`<cli> --version`, noting outdated ones). Find which project/environment each one points to (e.g. which branch deploys to production) through its read-only commands.
 - Verify yourself every command you plan to document, through `node ~/.claude/harness/bin/run-quiet.mjs --label <name> -- <cmd>`. A failing suite gives you the known baseline.
 - Read prior decisions and reuse them instead of re-asking: read `DECISIONS.md` if present; for older decisions and state, in Engram mode run `mem_current_project`, then `mem_search`; in file mode read `MEMORY.md` if present. Decisions found in Engram or `MEMORY.md` are offered for migration to `DECISIONS.md`.
+- Read `docs/VISION.md` and `docs/ROADMAP.md` if present (written by `/dev-harness:vision`): they settle the product questions of the interview.
 - Engram mode only: check whether `.engram/` already exists at the repo root (git sync already on) and whether the repo is public (`gh repo view --json isPrivate`, or the remote URL; if unknown, ask).
 - Show a short summary: what you know, discrepancies, missing quality infra.
 
 ## 2. Interview
 Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rounds with a recommended answer each; the user opted into rounds by running this command). Additional rules:
 - Facts are your job; decisions are the user's. Never ask what you can look up.
-- New project: vision, problem, users, stack, non-negotiable constraints, how success is validated.
+- New project: vision, problem, users, stack, non-negotiable constraints, how success is validated. If `docs/VISION.md` exists, take these from it and ask only about gaps or contradictions with the code. If it does not, recommend running `/dev-harness:vision` first; if the user declines, ask them briefly here.
 - Existing project: unwritten business rules, gotchas, banned libraries or practices, deployment, recurring friction, which actions require confirmation.
 - Each discrepancy found in step 1.
 - Environments and infrastructure (new and existing projects): how many environments (dev, preview, prod) and whether each has its own database; which branch deploys where; secrets per environment and where they live (`.env.example` with names only); seeds and destructive scripts run only against dev; backups of prod data. Recommend a separate dev database before anything that writes real data (payments, orders, user content), and say plainly when the only database is production.
@@ -42,14 +43,14 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
 - Internationalization (projects with a user interface only): the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
 - Engram git sync (Engram mode only, skip if `.engram/` already exists): ask "¿Activo la sincronización de memoria por git en este repo?" (in the user's language). If the repo is public, warn first that the synced memories would be visible to everyone. Recommend declining for public repos.
-- Pending work: debt, next steps, and open questions go to the memory backend, not to `CLAUDE.md`; settled decisions go to `DECISIONS.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
+- Pending work: debt, next steps, and open questions go to the memory backend, not to `CLAUDE.md` (the order of product features lives in `docs/ROADMAP.md`, not in memory); settled decisions go to `DECISIONS.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
 - Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never. Checks deferred to later are recorded as debt with their trigger: E2E when a critical user flow exists (e.g. purchase), migration validation when a dev database exists, authorization tests when roles exist, performance budgets (e.g. Lighthouse) when performance is a requirement.
 - Authorization: if the project has users/roles (Supabase RLS, Firebase rules, permission middleware, multi-tenant data), offer authorization tests against a test environment; they are usually the highest-value tests.
 - Stop when the frontier is empty and the user confirms shared understanding.
 
 ## 3. Draft CLAUDE.md
 Dense, no filler, nothing inferable from the code. Language of the file: ask in the interview (default English). Include only sections that apply:
-- **Purpose**: what, for whom.
+- **Purpose**: what, for whom. When `docs/VISION.md` exists, add this line, never an `@` import (the vision must not load into every session): `Product vision: docs/VISION.md; roadmap: docs/ROADMAP.md. Read them only for scope, data-model, architecture, or "what's next" decisions.`
 - **Stack and non-obvious structure.**
 - **Commands** (exact, verified): install, dev, test (including a single test), lint, typecheck, build.
 - **Conventions**: in projects with a user interface, include the i18n rule (unless the user opted out): "Every user-facing string goes through `<i18n library>`; default locale `<locale>`; dates and currency formatted by locale; never hardcode UI copy." If the library is not set up yet, add: "Until it lands, do not add new hardcoded user-facing strings without telling the user." Then: language of code/comments/docs, naming, mandatory patterns, the established idiom of each technology in use (name them).

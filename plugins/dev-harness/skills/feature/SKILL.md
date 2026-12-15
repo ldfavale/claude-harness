@@ -17,6 +17,7 @@ Gather only the facts that change which questions to ask: what already exists an
 - Use `codegraph_explore` when the project has a `.codegraph/` index; otherwise use bounded Grep/Glob.
 - When data or permissions are involved, also Grep the schema and policy sources the project uses (migrations, `**/*.sql`, ORM schemas, security rules or policy files): code indexes may not cover them.
 - Record `git rev-parse --short HEAD` as the snapshot of these facts.
+- Project decisions: `DECISIONS.md` (already in context when `CLAUDE.md` imports it) and, if `docs/VISION.md` exists, only its sections that touch this feature (in the same batch). Settled decisions are never asked again; when the feature request contradicts one, say so and let the user choose.
 - Never ask the user a fact you can look up; state it as an assumption they can correct.
 
 ## 2. Interview
@@ -50,8 +51,8 @@ Implement feature: <name>
 
 Goal: <one or two lines: problem, for whom>
 
-## Decisions (made by the user, binding)
-- D1: <decision> — <why, one line>
+## Feature decisions (made by the user, binding)
+- FD1: <decision> — <why, one line>
 
 ## Behavior examples (each one becomes a test)
 - E1: Given <state>, when <action>, then <observable result with exact strings, status codes, persisted data>

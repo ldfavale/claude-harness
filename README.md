@@ -21,10 +21,12 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 
 | Piece | What it does | When it costs tokens |
 |---|---|---|
+| `/dev-harness:vision <project>` | Exhaustive grilling of an informal, unordered project explanation: inventories every idea, runs as many rounds as the project needs over a wide checklist (data lifecycle, domain identifiers, content licenses, business model, operations, minors, phases...), researches external facts with sources, tracks decisions and open items each round, and checks coverage before closing. In an existing project (detected from the code and git history, stated in its first line), it reconstructs what is built from the code, lists what works under Already built in the roadmap, records the decisions already in it for confirmation, and interviews only for the finish line and the triage of what is pending (Release must, Release should, If time, After release). Writes `docs/VISION.md`, `docs/ROADMAP.md` (phases with goal and contents; no weekly plan, no tasks), and `DECISIONS.md` (invariants included). Referenced from `CLAUDE.md` by a pointer line, never imported. | Only when you run it |
+| `/dev-harness:next [client request]` | Weekly planning: closes last week (what got done, from git and gentle-ai's feature documents; feedback; carry-over) and proposes one goal for this week that can be shown, with "done when", the features and their route, and what is not this week. Takes one or more client requests, or the full review notes (sorted into feedback, requests, decisions, and unclear points for you to confirm), and builds the week around them. Writes only `docs/ROADMAP.md` (This week, Already built, Recently done) and new decisions; at each week close it adds to Already built what is complete and merged. The first run proposes a clickable prototype. | Only when you run it |
 | `/dev-harness:feature <idea>` | Exhaustive interview (grilling rounds + risk checklist) for a feature that deserves it; one bounded fact lookup, no Explore subagent; outputs a brief to paste into a fresh session for gentle-ai. No plan, tasks, or code. | Only when you run it |
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; keeps decisions in `DECISIONS.md`; offers Engram git sync; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
-| `grilling` skill | Round-based interview used by `/feature` and `/harness`. | Description always; body when used |
+| `grilling` skill | Round-based interview used by `/vision`, `/feature`, and `/harness`. | Description always; body when used |
 | `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. When the same command fails again within 30 minutes, it prints the whole output (last 400 lines) instead of the summary; if a later rerun prints that same output again, one line says so instead of repeating it. | Saves tokens |
 | SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing. | Roughly 300 tokens per session (estimate) |
 
@@ -48,6 +50,8 @@ CI runs the same on Linux and Windows. The tests cover the output filter, the co
 
 | Request | Route |
 |---|---|
+| Start a project | `/dev-harness:vision <project told informally>` → `/dev-harness:harness` → `/dev-harness:next` |
+| Every week | `/dev-harness:next [client requests or review notes]` → one `/dev-harness:feature` per feature with open decisions, the rest straight to gentle-ai |
 | Feature with open product decisions | `/dev-harness:feature <idea>` → answer the rounds → `/clear` → paste the brief |
 | Anything else | Ask gentle-ai directly |
 | Set up or audit a project | `/dev-harness:harness` |
@@ -71,6 +75,10 @@ If `engram` is installed, the plugin syncs project memories through git, but onl
 - Stop: `engram sync`, then `git add .engram/` (staged only; you commit).
 
 Both are silent and never fail the session.
+
+## v2.7.0 changes
+
+Added `/vision`: an exhaustive interview from an informal project explanation (idea inventory, no fixed number of rounds, per-module edge cases, web research with sources, decisions and open items tracked each round, coverage review) that writes `docs/VISION.md`, `docs/ROADMAP.md` (phases, no weekly plan), and `DECISIONS.md` (invariants included, so every session loads them). Added `/next` for weekly planning, optionally around a client request. `/feature` now reads `DECISIONS.md` and the relevant vision sections, never re-asks settled decisions, and numbers its own decisions FD1, FD2... so they do not collide with project decisions. The vision is marked as not a backlog and is referenced from `CLAUDE.md` with a pointer line, so it does not load into every session. `/harness` reads both files, skips the product questions they settle, recommends `/vision` first for new projects, and keeps the feature order in the roadmap instead of the memory backend.
 
 ## v2.6.0 changes
 
