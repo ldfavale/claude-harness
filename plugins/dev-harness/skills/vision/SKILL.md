@@ -7,7 +7,7 @@ argument-hint: <the project told informally, as to a friend>
 
 Project explanation: $ARGUMENTS
 
-If it is empty, ask the user to tell the project the way they would tell a friend, in any order, and stop.
+If it is empty, ask the user to tell the project the way they would tell a friend, in any order, and stop. Long notes work best as a file: `/dev-harness:vision @path/to/notes.md`.
 
 Goal: a holistic picture of the product that humans and agents consult when a decision depends on the whole (scope, data, architecture, what comes next), without loading it into every session. The user speaks informally and out of order on purpose; ordering and formalizing is your job. Formalize moderately: clear, structured, technical where it helps, never corporate or padded.
 
@@ -23,6 +23,7 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 Ask only what is missing or ambiguous, most upstream first. Priority goes to decisions that are costly to reverse later; skip silently those that do not apply:
 - Who the client is, who the users and roles are, and how each delivery will be validated (demo cadence, who approves).
 - MVP boundary: the smallest version that delivers value; everything else is Later or Maybe.
+- Business model: what is free and what is paid (a common split: free is whatever runs on the device or costs cents, paid is whatever a third party bills per use), app store payment rules (digital features sold in iOS/Android apps go through store billing, fixed price points, store fee), and unit economics (cost per paying user plus fees, taxes, and margin). Recommend a usage cap for any paid per-use service such as AI.
 - Tenancy: one organization or many; how data is isolated.
 - Identity: sign-in methods, roles and permissions, invitations, anonymous access.
 - Core entities and their relationships (cardinality, ownership, lifecycle states), history or audit, soft delete.
@@ -30,6 +31,8 @@ Ask only what is missing or ambiguous, most upstream first. Priority goes to dec
 - Money, time, and language: payments or billing, currencies, time zones, locales (i18n from day one for any UI).
 - Files and media, search, notifications (email, push, SMS).
 - External integrations and their owners.
+- Third-party content and data: who owns the texts, datasets, maps, or media the product shows, their licenses and cost (many well-known texts and datasets are copyrighted), and what is free to ship.
+- Minors: if the audience may include children or teenagers, the minimum age and the laws it triggers (e.g. COPPA, GDPR-K): parental consent, notifications, AI, and data collection limits.
 - Order of magnitude of scale (users, records, traffic), privacy or legal constraints, budget and hosting limits.
 - Stack: recommend one, justified by the answers above, and name what it makes hard later. The user decides.
 - Language of the documents (recommend English, the default for technical artifacts).
