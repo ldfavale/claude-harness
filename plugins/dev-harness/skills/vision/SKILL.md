@@ -31,7 +31,7 @@ The product is already partly built, so the work is to reconstruct it, define th
 - **Decisions already in the code** (stack, data model, auth, hosting...) are recorded as decisions with `Why: inferred from the code, confirm.` Show them together for the user to confirm or correct in one go; reopen one only if the user wants to change it.
 - **Interview focus**: the finish line (what must be true to deliver: client commitments, deadline, who approves) and the triage of every pending item. Use the step 2 checklist as a risk audit, not as a design interview: raise only what the code shows missing or fragile (e.g. no backups, no account deletion, secrets in the repo, no error reporting).
 - **Triage groups** for the current phase, in this order: Release, must (broken or missing core, client commitments); Release, should (UX that gets in the way); If time (polish); After release (everything else).
-- **ROADMAP**: the current phase is "Release", holding the four groups; later phases come after it. **Coverage**: every pending item lands in one group.
+- **ROADMAP**: the current phase is "Release", holding the four groups; later phases come after it. The built items that work go to `## Already built`, one line per module or feature (partial ones are pending items, not built); the user confirms the list in the draft. **Coverage**: every pending item lands in one group.
 
 ## 2. Rounds
 Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered questions, a recommended answer each; the user opted into rounds by running this command). Everything the user already said is settled: never ask it again; restate it only if it is ambiguous or contradicts something else.
@@ -135,7 +135,7 @@ Show the three drafts and wait for approval before writing. Keep each to the min
 ```markdown
 # Roadmap
 
-> Phases in order, no dates, no tasks. /dev-harness:next keeps This week and Recently done up to date. Feature detail belongs to /feature, tasks to gentle-ai.
+> Phases in order, no dates, no tasks. /dev-harness:next keeps This week, Already built, and Recently done up to date. Feature detail belongs to /feature, tasks to gentle-ai.
 
 Capacity: <hours per week, team>. Client reviews: <cadence, or none yet>.
 
@@ -155,6 +155,9 @@ Goal / Includes
 
 ## Later phases
 - <phase>: <includes>
+
+## Already built
+- <module or feature that works> (empty in a new project)
 
 ## Recently done
 - <weekly goal> (<date>)
