@@ -1,6 +1,6 @@
 ---
 name: vision
-description: Exhaustive grilling of an informal, unordered project explanation into docs/VISION.md, docs/ROADMAP.md (phases, no weekly plan), and DECISIONS.md, covering every costly-to-reverse decision, edge case, and operational concern before development starts.
+description: Exhaustive grilling of an informal, unordered project explanation into docs/VISION.md, docs/ROADMAP.md (phases, no weekly plan), and DECISIONS.md, covering every costly-to-reverse decision, edge case, and operational concern. For an existing project, it reconstructs what is built and defines the finish line and the triage of what is pending.
 disable-model-invocation: true
 argument-hint: <the project told informally, as to a friend, or @notes.md>
 ---
@@ -18,10 +18,20 @@ The user speaks informally and out of order on purpose; ordering and formalizing
 This command only describes and decides. Write no code, scaffold nothing, plan no weeks, create no tasks: `/dev-harness:next` picks each week's goal, `/dev-harness:feature` details a feature, and gentle-ai plans the tasks and implements.
 
 ## 1. Map (before asking)
-- Bounded facts, one parallel batch: whether `docs/VISION.md`, `docs/ROADMAP.md`, `DECISIONS.md`, and `CLAUDE.md` exist (if they do, this is an update: keep what holds, change what the user changed), and the existing stack if there is code (manifests only).
+- Bounded facts, one parallel batch: whether `docs/VISION.md`, `docs/ROADMAP.md`, `DECISIONS.md`, and `CLAUDE.md` exist (if they do, this is an update: keep what holds, change what the user changed), the stack (manifests only), and the size of the git history (`git rev-list --count HEAD`, last commit date).
+- **Mode**: **existing project** when the repo holds application code beyond a scaffold and real git history; otherwise **new project**. What the user says in the input wins over this detection. State the mode in your first line, with its evidence (stack, commit count, last activity), so the user can correct it. In existing-project mode, follow the "Existing project" section below on top of the steps.
 - Inventory: list every idea in the input as one line each, numbered (I1, I2...). Nothing is dropped; this list is checked again at the end.
 - Group the ideas into functional modules (A, B, C...), each with what it includes.
 - Show the user a 5-10 line summary of the product and the module table, and ask them to correct it before round 1.
+
+## Existing project
+The product is already partly built, so the work is to reconstruct it, define the finish line, and triage what is left, not to design from scratch.
+- **Reconstruct from the code; never ask what the code answers.** Delegate one read-only exploration with this brief: "Map this application: modules and features present, each marked working, partial, or stub, with paths; data model from schemas and migrations; stack and integrations; TODO/FIXME comments; and, if `gh` works, open issues. Return at most ~2k tokens. Ask the user nothing."
+- **Inventory in two lists**: built (B1, B2...) from the exploration, and pending (P1, P2...) from the input (the user's notes, client reviews), TODO/FIXME comments, issues, and features the exploration marked partial or stub.
+- **Decisions already in the code** (stack, data model, auth, hosting...) are recorded as decisions with `Why: inferred from the code, confirm.` Show them together for the user to confirm or correct in one go; reopen one only if the user wants to change it.
+- **Interview focus**: the finish line (what must be true to deliver: client commitments, deadline, who approves) and the triage of every pending item. Use the step 2 checklist as a risk audit, not as a design interview: raise only what the code shows missing or fragile (e.g. no backups, no account deletion, secrets in the repo, no error reporting).
+- **Triage groups** for the current phase, in this order: Release, must (broken or missing core, client commitments); Release, should (UX that gets in the way); If time (polish); After release (everything else).
+- **ROADMAP**: the current phase is "Release", holding the four groups; later phases come after it. **Coverage**: every pending item lands in one group.
 
 ## 2. Rounds
 Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered questions, a recommended answer each; the user opted into rounds by running this command). Everything the user already said is settled: never ask it again; restate it only if it is ambiguous or contradicts something else.

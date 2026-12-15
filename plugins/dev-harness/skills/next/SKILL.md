@@ -20,7 +20,7 @@ Show in a few lines what This week promised and what git and the feature documen
 
 ## 3. Propose this week
 - **With a request**: build the week around it. Check it against `docs/VISION.md` and `DECISIONS.md`. If it is out of scope, contradicts a decision, or depends on unfinished foundations, say so and let the user choose: the smallest version that can be shown, the prerequisite first, or changing the decision. If it does not fit in one week, propose the part that can be shown this week and the path to the client's review date. A request that is new to the roadmap is added to it, tagged `(client request)`.
-- **Without a request**: the next unfinished work of the current phase, riskiest and most valuable first. On the first run of a project with nothing built, propose a clickable prototype of the core flow, to get feedback before building foundations; the user decides where it lives (an artifact, a design tool, or throwaway code).
+- **Without a request**: the next unfinished work of the current phase, riskiest and most valuable first. In a Release phase, the "Release, must" items come first, then "Release, should"; "If time" only when those are empty or the user chooses it. On the first run of a project with nothing built, propose a clickable prototype of the core flow, to get feedback before building foundations; the user decides where it lives (an artifact, a design tool, or throwaway code).
 - **Size**: it fits the hours of this week with margin for surprises. When in doubt, smaller: a finished small goal beats an unfinished big one.
 
 Show the proposal in this shape and adjust it with the user until they approve:
