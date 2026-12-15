@@ -13,7 +13,7 @@ Goal: understand exactly everything the user wants, complete the idea, ground it
 
 The user speaks informally and out of order on purpose; ordering and formalizing is your job. Formalize moderately: clear, structured, technical where it helps, never corporate or padded.
 
-**Be exhaustive.** This command runs once per project and replaces months of rework. Depth is the point: many rounds are expected (5-8 for a mid-size app). Never end because the answers feel sufficient; end only by the stop criterion in step 4. Only UI details of a single screen are left to `/feature`; anything that shapes data, architecture, cost, legal exposure, or operations is in scope now.
+**Be exhaustive.** This command runs once per project and replaces months of rework. Depth is the point: there is no minimum or maximum number of rounds; keep going as long as the project has something worth deciding. Never end because the answers feel sufficient; end only by the stop criterion in step 4. Only UI details of a single screen are left to `/feature`; anything that shapes data, architecture, cost, legal exposure, or operations is in scope now.
 
 This command only describes and decides. Write no code, scaffold nothing, create no implementation tasks (gentle-ai plans and implements later, one feature at a time).
 
@@ -21,12 +21,12 @@ This command only describes and decides. Write no code, scaffold nothing, create
 - Bounded facts, one parallel batch: whether `docs/VISION.md`, `docs/ROADMAP.md`, `DECISIONS.md`, and `CLAUDE.md` exist (if they do, this is an update: keep what holds, change what the user changed), and the existing stack if there is code (manifests only).
 - Inventory: list every idea in the input as one line each, numbered (I1, I2...). Nothing is dropped; this list is checked again at the end.
 - Group the ideas into functional modules (A, B, C...), each with what it includes.
-- Show the user: a 5-10 line summary of the product, the module table, and an **agenda of themed rounds** that covers the checklist in step 2 for this project (e.g. foundations, data, domain model, capture/input, reference content, business and operations, scope and phases). The agenda is a plan, not a cap: rounds are added when answers open new branches. Ask the user to correct the summary and the agenda before round 1.
+- Show the user a 5-10 line summary of the product and the module table, and ask them to correct it before round 1.
 
 ## 2. Rounds
 Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered questions, a recommended answer each; the user opted into rounds by running this command). Everything the user already said is settled: never ask it again; restate it only if it is ambiguous or contradicts something else.
 
-Checklist to cover across the agenda (skip silently what does not apply; it is a floor, not a ceiling: follow any branch the answers open):
+Checklist of what the interview must cover (skip silently what does not apply; it is a floor, not a ceiling: follow any branch the answers open, in whatever order the design tree needs):
 - **Users and validation**: who the client is, users and roles, first audience (the user alone, closed test group, public), how each delivery is validated.
 - **Capacity**: solo or team, hours per week, deadlines. It sizes the slices and phases.
 - **Differentiator and references**: what makes this product unique; for each app the user cites as inspiration, what to take and what to avoid.
@@ -56,10 +56,10 @@ Per module, name the edge cases and the technical and non-technical challenges t
 **Track state every round.** After each round's answers, show in a few lines: decisions confirmed this round (numbered D1, D2... in order of confirmation), and the open items list, with new items the answers raised. Every open item carries a trigger: the round that will settle it, or the phase in which it must be decided.
 
 ## 3. Coverage review
-When the agenda is done, check the inventory from step 1 item by item: every idea must be placed in a phase, marked Maybe, or marked Out. Also check the step 2 checklist for anything never discussed that the project needs. Present what is unplaced or untreated, with a proposed phase each, as one more round.
+When the checklist is covered and no branch is left, check the inventory from step 1 item by item: every idea must be placed in a phase, marked Maybe, or marked Out. Also check the step 2 checklist for anything never discussed that the project needs. Present what is unplaced or untreated, with a proposed phase each, as one more round.
 
 ## 4. Stop criterion
-Stop only when all of these hold: every agenda round is closed; every inventory item is placed; every open item is decided or carries a phase trigger; the user confirms shared understanding.
+Stop only when all of these hold: no branch of the design tree is left open; every inventory item is placed; every open item is decided or carries a phase trigger; the user confirms shared understanding.
 
 ## 5. Draft
 Show the three drafts and wait for approval before writing. Keep each to the minimum that stays complete: VISION about 300 lines at most; one line per DECISIONS entry where possible.
