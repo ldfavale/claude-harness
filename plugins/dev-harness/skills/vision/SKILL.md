@@ -1,6 +1,6 @@
 ---
 name: vision
-description: Exhaustive grilling of an informal, unordered project explanation into docs/VISION.md, docs/ROADMAP.md (phases), and DECISIONS.md, covering every costly-to-reverse decision, edge case, and operational concern before development starts.
+description: Exhaustive grilling of an informal, unordered project explanation into docs/VISION.md, docs/ROADMAP.md (phases, no weekly plan), and DECISIONS.md, covering every costly-to-reverse decision, edge case, and operational concern before development starts.
 disable-model-invocation: true
 argument-hint: <the project told informally, as to a friend, or @notes.md>
 ---
@@ -15,7 +15,7 @@ The user speaks informally and out of order on purpose; ordering and formalizing
 
 **Be exhaustive.** This command runs once per project and replaces months of rework. Depth is the point: there is no minimum or maximum number of rounds; keep going as long as the project has something worth deciding. Never end because the answers feel sufficient; end only by the stop criterion in step 4. Only UI details of a single screen are left to `/feature`; anything that shapes data, architecture, cost, legal exposure, or operations is in scope now.
 
-This command only describes and decides. Write no code, scaffold nothing, create no implementation tasks (gentle-ai plans and implements later, one feature at a time).
+This command only describes and decides. Write no code, scaffold nothing, plan no weeks, create no tasks: `/dev-harness:next` picks each week's goal, `/dev-harness:feature` details a feature, and gentle-ai plans the tasks and implements.
 
 ## 1. Map (before asking)
 - Bounded facts, one parallel batch: whether `docs/VISION.md`, `docs/ROADMAP.md`, `DECISIONS.md`, and `CLAUDE.md` exist (if they do, this is an update: keep what holds, change what the user changed), and the existing stack if there is code (manifests only).
@@ -28,9 +28,9 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered que
 
 Checklist of what the interview must cover (skip silently what does not apply; it is a floor, not a ceiling: follow any branch the answers open, in whatever order the design tree needs):
 - **Users and validation**: who the client is, users and roles, first audience (the user alone, closed test group, public), how each delivery is validated.
-- **Capacity**: solo or team, hours per week, deadlines. It sizes the slices and phases.
+- **Capacity and cadence**: solo or team, hours per week, deadlines, how often the client reviews. Recorded for `/next`, which sizes each week.
 - **Differentiator and references**: what makes this product unique; for each app the user cites as inspiration, what to take and what to avoid.
-- **Invariants**: rules the product must never break (e.g. "user data is never lost", "source text is never altered"), with their technical consequences.
+- **Invariants**: rules the product must never break (e.g. "user data is never lost", "source text is never altered"), with their technical consequences. They are recorded as decisions (`D<n>: Invariant: ...`), so every session loads them through `DECISIONS.md`.
 - **Platforms**: web, PWA, native mobile, tablet, desktop; offline use; realtime.
 - **Identity and tenancy**: sign-in methods, mandatory or optional account, roles, invitations, one organization or many, data isolation.
 - **Domain model**: core entities, relationships with cardinality, ownership, lifecycle states; whether the domain has standard identifiers or schemes (e.g. ISO codes, OSIS references, accounting codes) and their versions; ranges, hierarchies or flat lists; names vs stable ids (renaming must not break links).
@@ -46,7 +46,7 @@ Checklist of what the interview must cover (skip silently what does not apply; i
 - **Operations (the user as administrator)**: admin panel or provider dashboards, error reporting, usage metrics without user content, cost alerts and spend limits, support channel, developer accounts and their cost, distribution of test builds.
 - **Quality attributes**: speed targets, scale order of magnitude (designed for vs built for), i18n from day one (default locale, planned locales), accessibility, dark mode.
 - **Stack**: recommend one, justified by the answers above, naming what it makes hard later and the alternative considered. The user decides.
-- **Scope and phases**: MVP boundary (smallest version that delivers value to the first audience), number of phases, MVP split into slices each usable on its own, and a verifiable "done when" per phase.
+- **Scope and phases**: MVP boundary (smallest version that delivers value to the first audience), number of phases, and the goal and contents of each. Do not split phases into weekly slices: `/next` does that each week with what was learned.
 - **Language of the documents** (recommend English, the default for technical artifacts).
 
 Per module, name the edge cases and the technical and non-technical challenges the user is likely not seeing (one line each, why it matters), and turn each into a question or an open item.
@@ -72,9 +72,6 @@ Show the three drafts and wait for approval before writing. Keep each to the min
 
 ## Summary
 <one paragraph: what it is, for whom, why it matters>
-
-## Invariants
-- <rule the product never breaks> — <technical consequence>
 
 ## Problem and users
 - <user or role>: <need>
@@ -128,33 +125,36 @@ Show the three drafts and wait for approval before writing. Keep each to the min
 ```markdown
 # Roadmap
 
-> Phases in order, no dates, no tasks. The current phase is marked; the next step is its first unfinished slice. Revise after every delivery. Implementation detail belongs to /feature and gentle-ai, not here.
+> Phases in order, no dates, no tasks. /dev-harness:next keeps This week and Recently done up to date. Feature detail belongs to /feature, tasks to gentle-ai.
 
-Capacity: <hours per week, team>. Rough estimate: <only if the user asked>.
+Capacity: <hours per week, team>. Client reviews: <cadence, or none yet>.
 
-## Phase 0 — Foundations
-Includes: <what must exist before features: repo, accounts, schema, sync, backups, cost alerts>
-Done when: <verifiable outcome>
+## This week
+(set by /dev-harness:next)
 
-## Phase 1 — MVP (current)
-- 1a <slice>: <includes> — Done when: <outcome the user can verify>
-- 1b ...
+## Phase 0 — Foundations (current)
+Goal: <what must exist before features, and why>
+Includes: <e.g. repo, accounts, schema, sync, backups, cost alerts>
+
+## Phase 1 — MVP
+Goal: <the value the first audience gets>
+Includes: <modules and features>
 
 ## Phase 2 — <name>
-Includes: <modules and items>
+Goal / Includes
 
 ## Later phases
 - <phase>: <includes>
 
 ## Recently done
-- <slice or phase> (<short sha or date>)
+- <weekly goal> (<date>)
 ```
-Rules: each slice is usable end to end on its own and fits the user's capacity in a few weeks at most. When the product idea is unvalidated, the first slice is a clickable prototype of the core flow. Every inventory item appears in a phase, as Maybe in VISION, or in Out of scope.
+Every inventory item appears in a phase, as Maybe in VISION, or in Out of scope.
 
 ### DECISIONS.md
 One entry per decision confirmed in the interview, numbered after the existing ones: `- D<n>: <decision>. Why: <reason>.` Same format and rules as `/harness`: a replaced decision is rewritten in place, never accumulated. Create the file with a one-line header if it does not exist.
 
 ## 6. Write and close
 - After approval, write the three files.
-- If `CLAUDE.md` exists, propose adding this line under its purpose (never an `@` import, so the vision is not loaded into every session): `Product vision: docs/VISION.md; roadmap: docs/ROADMAP.md. Read them only for scope, data-model, architecture, or "what's next" decisions.` Also propose the invariants as rules in `CLAUDE.md`. If it does not exist, `/harness` adds both.
-- Tell the user, in their language, the next step: `/dev-harness:harness` if the project has no `CLAUDE.md` yet, otherwise `/dev-harness:feature` with the first unfinished slice of the current phase.
+- If `CLAUDE.md` exists, propose adding this line under its purpose (never an `@` import, so the vision is not loaded into every session): `Product vision: docs/VISION.md; roadmap: docs/ROADMAP.md. Read them only for scope, data-model, architecture, or "what's next" decisions.` If it does not exist, `/harness` adds it.
+- Tell the user, in their language, the next step: `/dev-harness:harness` if the project has no `CLAUDE.md` yet, otherwise `/dev-harness:next` to pick the first week's goal.

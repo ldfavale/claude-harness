@@ -35,7 +35,7 @@ Workflow routing, task sizing, feature documents (`odd/tasks/`), test-first poli
 ## 2. Interview
 Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rounds with a recommended answer each; the user opted into rounds by running this command). Additional rules:
 - Facts are your job; decisions are the user's. Never ask what you can look up.
-- New project: vision, problem, users, stack, non-negotiable constraints, how success is validated. If `docs/VISION.md` exists, take these from it and ask only about gaps or contradictions with the code; its invariants become rules in `CLAUDE.md`. If it does not, recommend running `/dev-harness:vision` first; if the user declines, ask them briefly here.
+- New project: vision, problem, users, stack, non-negotiable constraints, how success is validated. If `docs/VISION.md` exists, take these from it and ask only about gaps or contradictions with the code. If it does not, recommend running `/dev-harness:vision` first; if the user declines, ask them briefly here.
 - Existing project: unwritten business rules, gotchas, banned libraries or practices, deployment, recurring friction, which actions require confirmation.
 - Each discrepancy found in step 1.
 - Environments and infrastructure (new and existing projects): how many environments (dev, preview, prod) and whether each has its own database; which branch deploys where; secrets per environment and where they live (`.env.example` with names only); seeds and destructive scripts run only against dev; backups of prod data. Recommend a separate dev database before anything that writes real data (payments, orders, user content), and say plainly when the only database is production.
