@@ -21,7 +21,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 
 | Piece | What it does | When it costs tokens |
 |---|---|---|
-| `/dev-harness:vision <project>` | Turns an informal, unordered project explanation into `docs/VISION.md` (holistic product picture, tagged MVP/Later/Maybe), `docs/ROADMAP.md` (Now/Next/Later, no dates or tasks), and the costly-to-reverse decisions in `DECISIONS.md`; grilling rounds only for gaps. Referenced from `CLAUDE.md` by a pointer line, never imported. | Only when you run it |
+| `/dev-harness:vision <project>` | Exhaustive grilling of an informal, unordered project explanation: inventories every idea, plans an agenda of themed rounds (data lifecycle, domain identifiers, content licenses, business model, operations, minors, phases...), researches external facts with sources, tracks decisions and open items each round, and checks coverage before closing. Writes `docs/VISION.md`, `docs/ROADMAP.md` (phases and slices with a "done when", no tasks), and `DECISIONS.md`. Referenced from `CLAUDE.md` by a pointer line, never imported. | Only when you run it |
 | `/dev-harness:feature <idea>` | Exhaustive interview (grilling rounds + risk checklist) for a feature that deserves it; one bounded fact lookup, no Explore subagent; outputs a brief to paste into a fresh session for gentle-ai. No plan, tasks, or code. | Only when you run it |
 | `/dev-harness:harness` | Creates or audits a project `CLAUDE.md` (`## Verification`, `## High-risk areas`) through repo inspection and an interview; keeps decisions in `DECISIONS.md`; offers Engram git sync; optional quality infra. | Only when you run it |
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
@@ -50,7 +50,7 @@ CI runs the same on Linux and Windows. The tests cover the output filter, the co
 | Request | Route |
 |---|---|
 | Start a project | `/dev-harness:vision <project told informally>` → `/dev-harness:harness` |
-| What's next | First item of Now in `docs/ROADMAP.md` |
+| What's next | First unfinished slice of the current phase in `docs/ROADMAP.md` |
 | Feature with open product decisions | `/dev-harness:feature <idea>` → answer the rounds → `/clear` → paste the brief |
 | Anything else | Ask gentle-ai directly |
 | Set up or audit a project | `/dev-harness:harness` |
@@ -77,7 +77,7 @@ Both are silent and never fail the session.
 
 ## v2.7.0 changes
 
-Added `/vision`: from an informal project explanation it writes `docs/VISION.md`, `docs/ROADMAP.md`, and the costly-to-reverse decisions in `DECISIONS.md`, asking only about gaps. The vision is marked as not a backlog and is referenced from `CLAUDE.md` with a pointer line, so it does not load into every session. `/harness` reads both files, skips the product questions they settle, recommends `/vision` first for new projects, and keeps the feature order in the roadmap instead of the memory backend.
+Added `/vision`: an exhaustive interview from an informal project explanation (idea inventory, themed round agenda, per-module edge cases, web research with sources, decisions and open items tracked each round, coverage review) that writes `docs/VISION.md`, `docs/ROADMAP.md` (phases with "done when"), and `DECISIONS.md`. The vision is marked as not a backlog and is referenced from `CLAUDE.md` with a pointer line, so it does not load into every session. `/harness` reads both files, skips the product questions they settle, recommends `/vision` first for new projects, turns the vision's invariants into `CLAUDE.md` rules, and keeps the feature order in the roadmap instead of the memory backend.
 
 ## v2.6.0 changes
 
