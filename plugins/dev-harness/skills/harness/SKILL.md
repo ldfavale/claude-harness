@@ -41,7 +41,20 @@ Invoke the `grilling` skill (`dev-harness:grilling`) and follow it (numbered rou
 - Environments and infrastructure (new and existing projects): how many environments (dev, preview, prod) and whether each has its own database; which branch deploys where; secrets per environment and where they live (`.env.example` with names only); seeds and destructive scripts run only against dev; backups of prod data. Recommend a separate dev database before anything that writes real data (payments, orders, user content), and say plainly when the only database is production.
 - Schema changes: recommend versioned migrations in the repo with the stack's own tool (Supabase CLI, Prisma, Drizzle, Rails, Django, etc.), never ad-hoc edits in a dashboard. This applies to every database; only the tool changes. Ask whether to adopt it now or record it as debt.
 - Service tooling: for each service with a CLI or MCP (detected in step 1, or available but not installed), recommend using it for that service. Reads are allowed freely; any remote mutation (env vars, domains, schema, deploys, DNS) goes under "ask first".
-- Internationalization (projects with a user interface only): the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the default locale (with regional variant and tone), planned locales, and, for an existing project with hardcoded strings, whether migrating is its own task. Only an explicit opt-out by the user drops the rule.
+- Internationalization (projects with a user interface only): the user's standing rule is i18n-ready from day one, so do not ask whether, only how: the library (recommend it from the table below), the default locale (with regional variant and tone) and planned locales. In an existing project without i18n, or with hardcoded strings, recommend it as one of the first pieces of work, before more screens pile up. Only an explicit opt-out by the user drops the rule.
+  | Stack | Library |
+  | --- | --- |
+  | Next.js | `next-intl` |
+  | React (Vite, SPA) | `react-i18next` |
+  | React Native / Expo | `react-i18next` + `expo-localization` |
+  | Vue / Nuxt | `vue-i18n` / `@nuxtjs/i18n` |
+  | Angular | `@angular/localize` |
+  | SvelteKit | Paraglide |
+  | Django, Rails, Laravel | the framework's built-in i18n |
+  | Flutter | `flutter_localizations` + `intl` (ARB files) |
+  | Android / iOS | string resources / String Catalogs |
+
+  For any other stack, pick its established option; check current docs before installing.
 - Engram git sync (Engram mode only, skip if `.engram/` already exists): ask "¿Activo la sincronización de memoria por git en este repo?" (in the user's language). If the repo is public, warn first that the synced memories would be visible to everyone. Recommend declining for public repos.
 - Pending work: debt, next steps, and open questions go to the memory backend, not to `CLAUDE.md` (the order of product features lives in `docs/ROADMAP.md`, not in memory); settled decisions go to `DECISIONS.md`. Only a pending item that changes how the AI must work today becomes a rule (e.g. "the only database is production: ask before any write").
 - Quality: which checks define "done", known baseline failures, sensitive areas, and for each missing piece of quality infra (test runner, E2E with which test users, CI on PRs, branch protection) whether to set it up now, later, or never. Checks deferred to later are recorded as debt with their trigger: E2E when a critical user flow exists (e.g. purchase), migration validation when a dev database exists, authorization tests when roles exist, performance budgets (e.g. Lighthouse) when performance is a requirement.
@@ -97,6 +110,10 @@ And create `MEMORY.md` with sections `## Current state`, `## Gotchas and lessons
 
 ## 4. Quality infra (only what the user chose)
 For each missing piece the user wants now, propose the minimal, free, stack-conventional setup and ask before adding dependencies or files:
+- i18n (user interface, not opted out), first in this list:
+  - New project: the library, the default locale's message files and locale-aware date and number formatting go in with the scaffolding, before the first screen.
+  - Existing project: set up the library with the default locale only, then a lint rule against new hardcoded copy on changed lines, then migrate by areas in small PRs, keeping the default copy unchanged; other locales and the language selector come last, so nobody sees a half-translated app. Text stored or sent to other people (emails, notifications, messages) uses the recipient's locale.
+  - Deferred: record it as the first next step in the memory backend, not as distant debt.
 - Test runner (if none) with one example test.
 - E2E runner (e.g. Playwright) with auth setup, mobile and desktop projects if the UI is responsive, one smoke test, test credentials from env vars the user adds; E2E must not destroy shared data.
 - Baseline CI on pull requests (one fast job, target under 5 minutes): install from the lockfile, typecheck, lint (whole repo when clean, changed files only while there is baseline debt), unit tests when a runner exists, build with placeholder env (never real secrets), dependency audit (report-only until clean, then blocking on critical). Workflow hygiene: `concurrency` with `cancel-in-progress`, dependency cache, `timeout-minutes`, least-privilege `permissions`. Run the workflow's steps locally before reporting it done.

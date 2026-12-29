@@ -54,7 +54,7 @@ Checklist of what the interview must cover (skip silently what does not apply; i
 - **Security and privacy**: data sensitivity, encryption level (in transit, at rest, end-to-end and its recovery trade-off), who can read user content (admins included), content kept out of logs and error reports, privacy policy and terms.
 - **Minors**: minimum age, the laws it triggers (e.g. COPPA, GDPR-K), age declaration, notifications and AI limits.
 - **Operations (the user as administrator)**: admin panel or provider dashboards, error reporting, usage metrics without user content, cost alerts and spend limits, support channel, developer accounts and their cost, distribution of test builds.
-- **Quality attributes**: speed targets, scale order of magnitude (designed for vs built for), i18n from day one (default locale, planned locales), accessibility, dark mode.
+- **Quality attributes**: speed targets, scale order of magnitude (designed for vs built for), i18n from day one (the stack's library, default locale, planned locales; set up in the first phase, or as one of the first pieces of work when code already exists), accessibility, dark mode.
 - **Stack**: recommend one, justified by the answers above, naming what it makes hard later and the alternative considered. The user decides.
 - **Scope and phases**: MVP boundary (smallest version that delivers value to the first audience), number of phases, and the goal and contents of each. Do not split phases into weekly slices: `/next` does that each week with what was learned.
 - **Language of the documents** (recommend English, the default for technical artifacts).
