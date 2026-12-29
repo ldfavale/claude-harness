@@ -28,7 +28,7 @@ Push changes here (bump `version` in `plugins/dev-harness/.claude-plugin/plugin.
 | `systematic-debugging` skill | Root cause before fix, for non-obvious bugs, flaky tests, or after a failed fix. | Description always; body when triggered |
 | `grilling` skill | Round-based interview used by `/vision`, `/feature`, and `/harness`. | Description always; body when used |
 | `run-quiet.mjs` | Runs a command and prints a compact summary. Failures always include the raw last lines; successes surface warnings; the full log is saved and its path printed only when there is something to read. When the same command fails again within 30 minutes, it prints the whole output (last 400 lines) instead of the summary; if a later rerun prints that same output again, one line says so instead of repeating it. | Saves tokens |
-| SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects, grow CI from failures), and adds one warning line only if gentle-ai is missing. | Roughly 300 tokens per session (estimate) |
+| SessionStart hook | Installs `run-quiet.mjs` to `~/.claude/harness/bin`, injects `scripts/rules.md` (run-quiet, i18n for UI projects from the first step, grow CI from failures), and adds one warning line only if gentle-ai is missing. | Roughly 300 tokens per session (estimate) |
 
 ## Measure it
 
@@ -75,6 +75,10 @@ If `engram` is installed, the plugin syncs project memories through git, but onl
 - Stop: `engram sync`, then `git add .engram/` (staged only; you commit).
 
 Both are silent and never fail the session.
+
+## v2.8.0 changes
+
+i18n starts with the project: `/harness` recommends the library per stack and puts it first among the quality infra (scaffolding in a new project; library, lint rule, then staged migration in an existing one). `/vision` and `/next` schedule it early.
 
 ## v2.7.0 changes
 
